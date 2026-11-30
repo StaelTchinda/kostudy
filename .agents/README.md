@@ -1,0 +1,1 @@
+- When generating temporary files specific to only one task, keep those in .workspace.

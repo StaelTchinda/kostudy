@@ -34,7 +34,7 @@ const MultipleChoiceDisplay: React.FC<Props> = ({ question, selectedAnswer, onAn
   };
 
   return (
-    <div className={`grid gap-3 ${isMultiSelect ? 'grid-cols-2' : 'grid-cols-1'}`}>
+    <div className={"grid gap-3 md:grid-cols-2 grid-cols-1"}>
       {question.options.map((option) => {
         const isSelected = Array.isArray(selectedAnswer) ? selectedAnswer.includes(option) : selectedAnswer === option;
         const isCorrect = Array.isArray(question.correctAnswer) ? question.correctAnswer.includes(option) : question.correctAnswer === option;

@@ -4,12 +4,6 @@ on:
   push:
     branches: [main, 'preview/**']
   workflow_dispatch:
-    inputs:
-      force_deploy:
-        description: Deploy this run even if ENABLE_PAGES_DEPLOY is not true
-        required: false
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -145,7 +139,7 @@ jobs:
           path: dist
 
   deploy:
-    if: ${{ (vars.ENABLE_PAGES_DEPLOY == 'true' || github.event.inputs.force_deploy == 'true') && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/preview/')) }}
+    if: ${{ (vars.ENABLE_PAGES_DEPLOY == 'true' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/preview/')) }}
     needs: assemble
     runs-on: ubuntu-latest
     environment:

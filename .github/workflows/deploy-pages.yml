@@ -145,7 +145,7 @@ jobs:
           path: dist
 
   deploy:
-    if: ${{ (vars.ENABLE_PAGES_DEPLOY == 'true' || inputs.force_deploy) && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/preview/')) }}
+    if: ${{ (vars.ENABLE_PAGES_DEPLOY == 'true' || github.event.inputs.force_deploy == 'true') && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/preview/')) }}
     needs: assemble
     runs-on: ubuntu-latest
     environment:

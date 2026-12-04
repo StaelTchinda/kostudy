@@ -139,7 +139,6 @@ jobs:
           path: dist
 
   deploy:
-    if: ${{ (vars.ENABLE_PAGES_DEPLOY == 'true' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/preview/')) }}
     needs: assemble
     runs-on: ubuntu-latest
     environment:
@@ -150,5 +149,6 @@ jobs:
       id-token: write
     steps:
       - name: Deploy to GitHub Pages
+        if: ${{ (vars.ENABLE_PAGES_DEPLOY == 'true' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/preview/')) }}
         id: deployment
         uses: actions/deploy-pages@v4

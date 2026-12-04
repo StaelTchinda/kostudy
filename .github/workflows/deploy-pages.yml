@@ -140,6 +140,7 @@ jobs:
 
   deploy:
     needs: assemble
+    if: ${{ !cancelled() && needs.assemble.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

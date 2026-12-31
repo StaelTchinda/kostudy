@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import { useQuiz } from '../context/QuizContext';
@@ -16,9 +17,11 @@ import Header from '../components/Header';
 import soundManager from '../utils/soundManager';
 import { useAchievements } from '../hooks/useAchievements';
 import {
+  EXAM_READY_THRESHOLD,
   LearningState,
-  getDueQuestionIds,
+  getReviewQuestionIds,
   recordQuestionAttempt,
+  isExamReady,
 } from '../utils/learningState';
 import { getQuestionIdsForConcept } from '../data/questionConceptMap';
 
@@ -62,7 +65,9 @@ export default function QuizScreen() {
     'questionLearningState',
     {},
   );
+
   const { updateProgress } = useAchievements();
+
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<
     string | string[] | null
@@ -77,13 +82,18 @@ export default function QuizScreen() {
     new Set(),
   );
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
-  const reviewQuestionIds = useRef<string[] | null>(null);
+  // Per-question flag: was a hint shown for the current question? (reset on question change & after recording)
+  const [usedHint, setUsedHint] = useState(false);
+  const learningStateRef = useRef(learningState);
+  learningStateRef.current = learningState;
+
   const isMistakesMode = searchParams.get('mode') === 'mistakes';
   const isReviewMode = searchParams.get('mode') === 'review';
   const isConceptMode = searchParams.get('mode') === 'concept';
   const conceptId = searchParams.get('concept') || '';
   const isPlayAllMode = window.location.pathname === '/play-all';
 
+  // Load questions only when quiz inputs change; recording an attempt must not reshuffle the active session.
   useEffect(() => {
     setIsLoading(true);
     if (isPlayAllMode) {
@@ -95,11 +105,15 @@ export default function QuizScreen() {
       setQuestions(getRandomQuestions(1));
       setCurrentStreak(0);
     } else if (isReviewMode) {
-      if (reviewQuestionIds.current === null)
-        reviewQuestionIds.current = getDueQuestionIds(learningState);
-      const due = new Set(reviewQuestionIds.current);
+      const questionIds = getReviewQuestionIds(
+        allQuestions.map((question) => question.id),
+        learningStateRef.current,
+      );
+      const reviewIds = new Set(questionIds);
       setQuestions(
-        allQuestions.filter((question) => due.has(question.id)).slice(0, 12),
+        allQuestions
+          .filter((question) => reviewIds.has(question.id))
+          .slice(0, 12),
       );
     } else if (isConceptMode) {
       const ids = new Set(getQuestionIdsForConcept(conceptId));
@@ -149,9 +163,9 @@ export default function QuizScreen() {
     allQuestions,
     getQuestionsByCategory,
     getRandomQuestions,
-    learningState,
     searchParams,
   ]);
+
   useEffect(() => {
     if (!isLoading && questions.length === 0)
       navigate(
@@ -171,10 +185,17 @@ export default function QuizScreen() {
     isReviewMode,
     isConceptMode,
   ]);
+
   useEffect(
     () => setQuestionStartTime(Date.now()),
     [currentQuestionIndex, questions],
   );
+
+  const currentQuestion = questions[currentQuestionIndex];
+  // Reset hint usage whenever the current question changes
+  useEffect(() => {
+    setUsedHint(false);
+  }, [currentQuestion?.id]);
 
   const isAnswerCorrect = (question: Question, answer: string | string[]) => {
     if (!answer) return false;
@@ -206,7 +227,12 @@ export default function QuizScreen() {
     return false;
   };
 
-  const currentQuestion = questions[currentQuestionIndex];
+  // Check if question is exam-ready (3+ consecutive correct without mistakes or hints)
+  const questionLearningState = currentQuestion
+    ? learningState[currentQuestion.id]
+    : undefined;
+  const isCurrentlyExamReady = isExamReady(questionLearningState);
+
   const persistMistake = (answer: string | string[]) => {
     if (isPlayAllMode || isMistakesMode) return;
     const key = currentQuestion.category;
@@ -244,23 +270,31 @@ export default function QuizScreen() {
       return;
     setShowExplanation(false);
     setShowAnswerResult(false);
-    const correct = isAnswerCorrect(currentQuestion, finalAnswer);
+
+    // Record attempt with learning state (hint resets streak but is NOT a mistake)
+    const isCorrect = isAnswerCorrect(currentQuestion, finalAnswer);
     const timeToAnswerSec = Math.max(
       0,
       Math.round((Date.now() - questionStartTime) / 1000),
     );
+    const hintUsedForThisQuestion = usedHint;
     setLearningState((state) =>
-      recordQuestionAttempt(state, currentQuestion.id, correct, {
+      recordQuestionAttempt(state, currentQuestion.id, isCorrect, {
         responseTimeSec: timeToAnswerSec,
+        usedHint: hintUsedForThisQuestion,
       }),
     );
+    setUsedHint(false);
+
     const finalIncorrect = new Set(incorrectAnswers);
-    if (!correct && !isPlayAllMode && !isMistakesMode) {
+    if (!isCorrect && !isPlayAllMode && !isMistakesMode) {
       finalIncorrect.add(currentQuestion.id);
       setIncorrectAnswers(finalIncorrect);
     }
+
+    // Update progress and handle next question
     if (isPlayAllMode) {
-      if (correct) {
+      if (isCorrect) {
         const streak = currentStreak + 1;
         setCurrentStreak(streak);
         updateProgress({
@@ -304,7 +338,7 @@ export default function QuizScreen() {
     if (isReviewMode) {
       updateProgress({
         questionsAnswered: 1,
-        correctAnswers: correct ? 1 : 0,
+        correctAnswers: isCorrect ? 1 : 0,
         timeToAnswerSec,
       });
       if (currentQuestionIndex < questions.length - 1) {
@@ -317,7 +351,7 @@ export default function QuizScreen() {
     if (isConceptMode) {
       updateProgress({
         questionsAnswered: 1,
-        correctAnswers: correct ? 1 : 0,
+        correctAnswers: isCorrect ? 1 : 0,
         timeToAnswerSec,
       });
       if (currentQuestionIndex < questions.length - 1) {
@@ -327,7 +361,7 @@ export default function QuizScreen() {
       return;
     }
     if (isMistakesMode) {
-      if (correct) {
+      if (isCorrect) {
         const updated = { ...mistakes };
         let repaired = false;
         Object.keys(updated).forEach((category) => {
@@ -365,6 +399,7 @@ export default function QuizScreen() {
       } else navigate('/mistakes');
       return;
     }
+
     const category = currentQuiz.category || '';
     const difficulty = currentQuiz.difficulty || '';
     const categoryProgress = progress[category] || {};
@@ -378,13 +413,13 @@ export default function QuizScreen() {
         ...categoryProgress,
         [difficulty]: {
           completed: difficultyProgress.completed + 1,
-          correct: difficultyProgress.correct + (correct ? 1 : 0),
+          correct: difficultyProgress.correct + (isCorrect ? 1 : 0),
         },
       },
     });
     updateProgress({
       questionsAnswered: 1,
-      correctAnswers: correct ? 1 : 0,
+      correctAnswers: isCorrect ? 1 : 0,
       timeToAnswerSec,
     });
     if (currentQuestionIndex < questions.length - 1) {
@@ -392,6 +427,7 @@ export default function QuizScreen() {
       setSelectedAnswer(null);
       return;
     }
+
     const finalAnswers = { ...answers, [currentQuestion.id]: finalAnswer };
     const score = Object.entries(finalAnswers).reduce(
       (sum, [questionId, answer]) => {
@@ -449,10 +485,14 @@ export default function QuizScreen() {
 
   if (isLoading || !currentQuestion)
     return <div>{t('quizScreen.loading')}</div>;
+
   const renderQuestion = () => {
-    if (currentQuestion.type === 'multiple-choice')
-      return (
+    let display: ReactNode;
+
+    if (currentQuestion.type === 'multiple-choice') {
+      display = (
         <MultipleChoiceDisplay
+          key={currentQuestion.id}
           question={currentQuestion}
           selectedAnswer={selectedAnswer}
           onAnswerSelect={handleAnswerSelect}
@@ -462,32 +502,81 @@ export default function QuizScreen() {
               ? handleMultiSubmit
               : undefined
           }
+          usedHint={usedHint}
+          onShowHint={() => setUsedHint(true)} // Hint must not prevent answering
+          showHintLabel={t('quizScreen.showHint')}
+          hintLabel={t('quizScreen.hint')}
         />
       );
-    if (currentQuestion.type === 'true-false')
-      return (
+    } else if (currentQuestion.type === 'true-false') {
+      display = (
         <TrueFalseDisplay
+          key={currentQuestion.id}
           question={currentQuestion}
           selectedAnswer={
             typeof selectedAnswer === 'string' ? selectedAnswer : null
           }
           onAnswerSelect={handleAnswerSelect}
           showResult={showAnswerResult}
+          usedHint={usedHint}
+          onShowHint={() => setUsedHint(true)}
+          showHintLabel={t('quizScreen.showHint')}
+          hintLabel={t('quizScreen.hint')}
         />
       );
-    if (currentQuestion.type === 'fill-in-the-blank')
-      return (
+    } else if (currentQuestion.type === 'fill-in-the-blank') {
+      display = (
         <FillInTheBlankDisplay
+          key={currentQuestion.id}
           question={currentQuestion}
           selectedAnswer={
             typeof selectedAnswer === 'string' ? selectedAnswer : null
           }
           onAnswerSelect={handleAnswerSelect}
           showResult={showAnswerResult}
+          usedHint={usedHint}
+          onShowHint={() => setUsedHint(true)}
+          showHintLabel={t('quizScreen.showHint')}
+          hintLabel={t('quizScreen.hint')}
         />
       );
-    return <p>{t('quizScreen.unsupportedQuestionType')}</p>;
+    } else {
+      display = <p>{t('quizScreen.unsupportedQuestionType')}</p>;
+    }
+
+    return display;
   };
+
+  const renderStreakIndicator = () => {
+    const consecutiveCorrect = questionLearningState?.consecutiveCorrect || [];
+    const currentStreakCount = consecutiveCorrect.length;
+
+    // Only show streak indicator if not exam-ready and has some progress
+    if (currentStreakCount === 0 || currentStreakCount >= EXAM_READY_THRESHOLD)
+      return null;
+
+    return (
+      <p className="mb-3 text-xs text-base-content/60">
+        {t('quizScreen.streakProgress', {
+          count: currentStreakCount,
+          threshold: EXAM_READY_THRESHOLD,
+        })}
+      </p>
+    );
+  };
+
+  const renderMasteryIndicator = () => {
+    if (!isCurrentlyExamReady) return null;
+
+    return (
+      <div className="mb-3">
+        <span className="badge badge-success">
+          ✓ {t('quizScreen.examReady')}
+        </span>
+      </div>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-base-200 pb-20 pt-4">
       <Header
@@ -529,6 +618,8 @@ export default function QuizScreen() {
           <h2 className="mb-6 pr-10 text-xl font-medium">
             {currentQuestion.question}
           </h2>
+          {renderMasteryIndicator()}
+          {renderStreakIndicator()}
           {renderQuestion()}
         </div>
       </div>

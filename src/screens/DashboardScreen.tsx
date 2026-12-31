@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowPathIcon,
   BookOpenIcon,
+  CheckCircleIcon,
   ChevronRightIcon,
   FireIcon,
   SparklesIcon,
@@ -13,7 +15,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { Mistakes, getTotalUniqueMistakes } from '../utils/mistakes';
 import { useAchievements } from '../hooks/useAchievements';
-import { LearningState } from '../utils/learningState';
+import { LearningState, isExamReady } from '../utils/learningState';
 import {
   LessonProgressState,
   getLessonCompletion,
@@ -56,6 +58,17 @@ export default function DashboardScreen() {
       personalQuestionIds.has(questionId),
     ),
   ) as LearningState;
+  // Exam-ready tracking: questions answered correctly N times in a row with no mistake and no hint
+  const [examReadyOnly, setExamReadyOnly] = useState(false);
+  const examReadyCount = personalQuestions.filter((question) =>
+    isExamReady(personalLearningState[question.id]),
+  ).length;
+  const needsReviewCount = personalQuestions.length - examReadyCount;
+  const filteredQuestions = examReadyOnly
+    ? personalQuestions.filter((question) =>
+        isExamReady(personalLearningState[question.id]),
+      )
+    : personalQuestions;
   const { dueCount } = useReviewQueue(personalLearningState);
   const totalMistakes = getTotalUniqueMistakes(personalMistakes);
   const accuracy =
@@ -84,6 +97,13 @@ export default function DashboardScreen() {
     },
     {},
   );
+  const questionCounts = filteredQuestions.reduce<Record<string, number>>(
+    (counts, question) => {
+      counts[question.category] = (counts[question.category] || 0) + 1;
+      return counts;
+    },
+    {},
+  );
   const topics = Object.entries(questionCounts)
     .slice(0, 4)
     .map(([id, count]) => ({ id, count }));
@@ -97,40 +117,58 @@ export default function DashboardScreen() {
           Icon: ArrowPathIcon,
           error: true,
         }
-      : dueCount > 0
+      : needsReviewCount > 0
         ? {
             to: '/quiz?mode=review',
-            title: 'Scheduled review',
-            description: `${dueCount} questions are due for recall`,
+            title: t('dashboard.reviewQuestions'),
+            description: t('dashboard.questionsNeedPractice', {
+              count: needsReviewCount,
+            }),
             Icon: ArrowPathIcon,
             error: false,
           }
-        : suggested
+        : dueCount > 0
           ? {
-              to: `/lessons/${suggested.id}`,
-              title: recent
-                ? `Continue ${suggested.title}`
-                : `Start ${suggested.title}`,
-              description: `${getLessonCompletion(suggested, lessonProgress[suggested.id])}% complete · ${suggested.durationMinutes} min lesson`,
-              Icon: BookOpenIcon,
+              to: '/quiz?mode=review',
+              title: 'Scheduled review',
+              description: `${dueCount} questions are due for recall`,
+              Icon: ArrowPathIcon,
               error: false,
             }
-          : personalQuestions.length > 0
+          : suggested
             ? {
-                to: '/play-all',
-                title: 'Mixed practice',
-                description: 'Mix topics to keep recall flexible',
-                Icon: FireIcon,
+                to: '/quiz?mode=review',
+                title: 'Scheduled review',
+                description: `${dueCount} questions are due for recall`,
+                Icon: ArrowPathIcon,
                 error: false,
               }
-            : {
-                to: '/marketplace',
-                title: 'Choose what to learn',
-                description:
-                  'Browse lessons and questions to add to your space',
-                Icon: BookOpenIcon,
-                error: false,
-              };
+            : suggested
+              ? {
+                  to: `/lessons/${suggested.id}`,
+                  title: recent
+                    ? `Continue ${suggested.title}`
+                    : `Start ${suggested.title}`,
+                  description: `${getLessonCompletion(suggested, lessonProgress[suggested.id])}% complete · ${suggested.durationMinutes} min lesson`,
+                  Icon: BookOpenIcon,
+                  error: false,
+                }
+              : personalQuestions.length > 0
+                ? {
+                    to: '/play-all',
+                    title: 'Mixed practice',
+                    description: 'Mix topics to keep recall flexible',
+                    Icon: FireIcon,
+                    error: false,
+                  }
+                : {
+                    to: '/marketplace',
+                    title: 'Choose what to learn',
+                    description:
+                      'Browse lessons and questions to add to your space',
+                    Icon: BookOpenIcon,
+                    error: false,
+                  };
 
   return (
     <div className="pb-24">
@@ -260,6 +298,25 @@ export default function DashboardScreen() {
             Practice
           </p>
           <h2 className="mt-1 text-xl font-bold">Retrieve by topic</h2>
+          {/* Exam-ready filter + stats */}
+          {personalQuestions.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => setExamReadyOnly((value) => !value)}
+                className={`btn btn-sm rounded-2xl border-2 border-b-4 ${examReadyOnly ? 'btn-success' : 'btn-ghost'}`}
+                aria-pressed={examReadyOnly}
+              >
+                <CheckCircleIcon className="h-4 w-4" />
+                {t('dashboard.examReadyOnly')}
+              </button>
+              <span className="rounded-2xl bg-success/10 px-3 py-1 text-xs font-semibold text-success">
+                {examReadyCount} {t('dashboard.examReady')}
+              </span>
+              <span className="rounded-2xl bg-warning/10 px-3 py-1 text-xs font-semibold text-warning">
+                {needsReviewCount} {t('dashboard.needsReview')}
+              </span>
+            </div>
+          )}
           {topics.length > 0 ? (
             <>
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">

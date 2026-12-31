@@ -49,7 +49,7 @@ test('question topic performance is calculated only from the supplied personal q
       attempts: 2,
       correctAttempts: 1,
       incorrectAttempts: 1,
-      consecutiveCorrect: 0,
+      consecutiveCorrect: [], // Empty array means streak was broken (wrong answer)
       reviewStage: 0,
       lapses: 0,
       lastAttemptAt: 1,
@@ -60,8 +60,8 @@ test('question topic performance is calculated only from the supplied personal q
       attempts: 10,
       correctAttempts: 10,
       incorrectAttempts: 0,
-      consecutiveCorrect: 10,
-      reviewStage: 5,
+      consecutiveCorrect: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], // Array tracks all consecutive correct answers
+      reviewStage: 10,
       lapses: 0,
       lastAttemptAt: 1,
       lastResult: 'correct',

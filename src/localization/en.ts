@@ -70,6 +70,11 @@ export const en = {
     answered: 'Answered',
     accuracy: 'Accuracy',
     bestStreak: 'Best streak',
+    examReadyOnly: 'Show Exam-Ready Only',
+    examReady: 'exam-ready',
+    needsReview: 'need review',
+    reviewQuestions: 'Review questions',
+    questionsNeedPractice: '{{count}} questions need practice',
     categoryDescription: 'Practice {{category}}',
     refreshMemory: 'Refresh what is starting to fade',
     scheduledReview: 'Scheduled review',
@@ -96,7 +101,11 @@ export const en = {
     continueStreak: 'Continue Streak',
     loading: 'Loading...',
     unsupportedQuestionType: 'Unsupported question type',
-    reviewSession: 'Scheduled Review',
+    reviewSession: 'Review Questions',
+    examReady: 'Exam Ready',
+    streakProgress: 'Readiness progress: {{count}}/{{threshold}}',
+    showHint: 'Show Hint',
+    hint: 'Hint',
   },
   resultsScreen: {
     title: 'Results',
@@ -122,6 +131,8 @@ export const en = {
     reviewWhileFresh:
       'Review the {{count}} missed questions while the reasoning is still fresh.',
     reviewMissedNow: 'Review {{count}} missed now',
+    examReadyCount: 'Exam-ready: {{count}}',
+    needsReviewCount: 'Needs review: {{count}}',
   },
   achievementsScreen: {
     title: 'Achievements',

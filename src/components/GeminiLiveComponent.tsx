@@ -77,18 +77,26 @@ const GeminiLiveComponent: React.FC<GeminiLiveComponentProps> = ({
     setIsAISpeaking(true);
     try {
       const audioBuffer = decode(base64Audio);
-      const decodedAudio = await decodeAudioData(audioBuffer, outputAudioContextRef.current, 24000, 1);
-      
+      const decodedAudio = await decodeAudioData(
+        audioBuffer,
+        outputAudioContextRef.current,
+        24000,
+        1,
+      );
+
       const source = outputAudioContextRef.current.createBufferSource();
       source.buffer = decodedAudio;
       source.connect(outputAudioContextRef.current.destination);
-      
+
       sourcesRef.current.add(source);
-      
-      const startTime = Math.max(nextStartTimeRef.current, outputAudioContextRef.current.currentTime);
+
+      const startTime = Math.max(
+        nextStartTimeRef.current,
+        outputAudioContextRef.current.currentTime,
+      );
       source.start(startTime);
       nextStartTimeRef.current = startTime + decodedAudio.duration;
-      
+
       source.onended = () => {
         sourcesRef.current.delete(source);
         if (sourcesRef.current.size === 0) {
@@ -103,11 +111,11 @@ const GeminiLiveComponent: React.FC<GeminiLiveComponentProps> = ({
 
   const handleStopCall = useCallback(() => {
     setStatus('Disconnecting...');
-    
+
     liveServiceRef.current?.close();
     liveServiceRef.current = null;
 
-    mediaStreamRef.current?.getTracks().forEach(track => track.stop());
+    mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
     mediaStreamRef.current = null;
 
     audioWorkletNodeRef.current?.disconnect();
@@ -115,11 +123,11 @@ const GeminiLiveComponent: React.FC<GeminiLiveComponentProps> = ({
 
     audioContextRef.current?.close();
     audioContextRef.current = null;
-    
+
     outputAudioContextRef.current?.close();
     outputAudioContextRef.current = null;
 
-    sourcesRef.current.forEach(source => source.stop());
+    sourcesRef.current.forEach((source) => source.stop());
     sourcesRef.current.clear();
 
     setIsConnected(false);
@@ -135,21 +143,28 @@ const GeminiLiveComponent: React.FC<GeminiLiveComponentProps> = ({
       setStatus('Initializing...');
       onCallStart?.();
 
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { sampleRate: 16000 } });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { sampleRate: 16000 },
+      });
       mediaStreamRef.current = stream;
 
       const audioContext = new AudioContext({ sampleRate: 16000 });
       audioContextRef.current = audioContext;
-      
+
       const outputAudioContext = new AudioContext({ sampleRate: 24000 });
       outputAudioContextRef.current = outputAudioContext;
 
-      const workletBlob = new Blob([AudioRecordingWorklet], { type: 'application/javascript' });
+      const workletBlob = new Blob([AudioRecordingWorklet], {
+        type: 'application/javascript',
+      });
       const workletURL = URL.createObjectURL(workletBlob);
       await audioContext.audioWorklet.addModule(workletURL);
 
       const audioSource = audioContext.createMediaStreamSource(stream);
-      const audioWorkletNode = new AudioWorkletNode(audioContext, 'audio-processing-worklet');
+      const audioWorkletNode = new AudioWorkletNode(
+        audioContext,
+        'audio-processing-worklet',
+      );
       audioWorkletNodeRef.current = audioWorkletNode;
 
       const service = new GeminiLiveService(apiKey, aiProvider);
@@ -157,7 +172,8 @@ const GeminiLiveComponent: React.FC<GeminiLiveComponentProps> = ({
 
       await service.connect(
         (message: LiveServerMessage) => {
-          const audio = message.serverContent?.modelTurn?.parts?.[0]?.inlineData;
+          const audio =
+            message.serverContent?.modelTurn?.parts?.[0]?.inlineData;
           if (audio?.data) {
             playAudioResponse(audio.data);
           }
@@ -170,13 +186,13 @@ const GeminiLiveComponent: React.FC<GeminiLiveComponentProps> = ({
         },
         () => {
           handleStopCall();
-        }
+        },
       );
 
       setIsConnected(true);
       setIsRecording(true);
       setStatus('Connected! Listening...');
-      
+
       if (context && liveServiceRef.current) {
         let contextText = context;
         try {
@@ -187,24 +203,34 @@ const GeminiLiveComponent: React.FC<GeminiLiveComponentProps> = ({
         } catch (e) {
           // If parsing fails, use context as is
         }
-        
-        liveServiceRef.current.sendText(`Context for this conversation: ${contextText}`);
+
+        liveServiceRef.current.sendText(
+          `Context for this conversation: ${contextText}`,
+        );
       }
-      
+
       audioWorkletNode.port.onmessage = (event) => {
         if (liveServiceRef.current) {
           liveServiceRef.current.sendAudio(event.data.audioData);
         }
       };
       audioSource.connect(audioWorkletNode);
-
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to start call';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Failed to start call';
       setError(errorMessage);
       onError?.(errorMessage);
       handleStopCall();
     }
-  }, [apiKey, aiProvider, context, onCallStart, onError, handleStopCall, playAudioResponse]);
+  }, [
+    apiKey,
+    aiProvider,
+    context,
+    onCallStart,
+    onError,
+    handleStopCall,
+    playAudioResponse,
+  ]);
 
   useEffect(() => {
     handleStartCall();
@@ -224,13 +250,19 @@ const GeminiLiveComponent: React.FC<GeminiLiveComponentProps> = ({
         </div>
         <div className="text-center">
           <div className="flex items-center justify-center">
-            <div className={`w-3 h-3 rounded-full mr-2 ${isConnected ? 'bg-green-500' : 'bg-red-500'}`}></div>
+            <div
+              className={`w-3 h-3 rounded-full mr-2 ${isConnected ? 'bg-green-500' : 'bg-red-500'}`}
+            ></div>
             <p className="text-lg font-medium">{status}</p>
           </div>
           <p className="text-xs text-base-content/50 mt-1">
-            {aiProvider === 'server' ? 'KoStudy Server Live' : 'BYOK Gemini Live'}
+            {aiProvider === 'server'
+              ? 'KoStudy Server Live'
+              : 'BYOK Gemini Live'}
           </p>
-          {isRecording && !isAISpeaking && <p className="text-gray-500">Listening...</p>}
+          {isRecording && !isAISpeaking && (
+            <p className="text-gray-500">Listening...</p>
+          )}
           {isAISpeaking && <p className="text-blue-500">AI is speaking...</p>}
           {error && <p className="text-red-500 mt-2">{error}</p>}
         </div>

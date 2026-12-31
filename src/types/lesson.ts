@@ -34,7 +34,15 @@ export type LessonVisualId =
   | 'stick-slip'
   | 'geometry-transform'
   | 'electric-circuit';
-export type LessonSourceType = 'article' | 'youtube' | 'video' | 'audio' | 'pdf' | 'image' | 'book' | 'other';
+export type LessonSourceType =
+  | 'article'
+  | 'youtube'
+  | 'video'
+  | 'audio'
+  | 'pdf'
+  | 'image'
+  | 'book'
+  | 'other';
 export type LessonMediaType = 'image' | 'audio' | 'video' | 'pdf';
 
 export interface LessonSource {

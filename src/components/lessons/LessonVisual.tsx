@@ -1,4 +1,11 @@
-import { lazy, Suspense, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useState,
+  type ComponentType,
+  type LazyExoticComponent,
+} from 'react';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { LessonVisualId } from '../../types/lesson';
 import LessonLoadingState from './LessonLoadingState';
@@ -42,7 +49,7 @@ const visuals: Record<LessonVisualId, LazyExoticComponent<ComponentType>> = {
   'bayes-updater': BayesLab,
   'supply-demand': SupplyDemandLab,
   'sorting-algorithms': SortingLab,
-  'polyrhythm': PolyrhythmLab,
+  polyrhythm: PolyrhythmLab,
   'energy-balance': EnergyBalanceLab,
   'exponential-growth': ExponentialGrowthLab,
   'compound-growth': CompoundGrowthLab,
@@ -72,7 +79,11 @@ type LabNotes = Partial<Record<LessonVisualId, LabNote>>;
 export default function LessonVisual({ visual }: { visual: LessonVisualId }) {
   const Visual = visuals[visual];
   const [notes, setNotes] = useLocalStorage<LabNotes>('lessonLabNotes', {});
-  const note = notes[visual] || { prediction: '', observation: '', updatedAt: 0 };
+  const note = notes[visual] || {
+    prediction: '',
+    observation: '',
+    updatedAt: 0,
+  };
 
   const update = (field: 'prediction' | 'observation', value: string) => {
     setNotes((current) => ({
@@ -89,7 +100,10 @@ export default function LessonVisual({ visual }: { visual: LessonVisualId }) {
   }, [hasNote]);
 
   return (
-    <div className="min-w-0 max-w-full space-y-4" data-lesson-lab-shell={visual}>
+    <div
+      className="min-w-0 max-w-full space-y-4"
+      data-lesson-lab-shell={visual}
+    >
       <Suspense fallback={<LessonLoadingState />}>
         <div className="min-w-0 max-w-full">
           <Visual />
@@ -119,7 +133,9 @@ export default function LessonVisual({ visual }: { visual: LessonVisualId }) {
             <span className="text-xs font-bold uppercase tracking-wider text-primary">
               Before changing controls
             </span>
-            <span className="block text-sm font-semibold">What do you predict?</span>
+            <span className="block text-sm font-semibold">
+              What do you predict?
+            </span>
             <textarea
               className="textarea textarea-bordered min-h-24 w-full text-sm"
               value={note.prediction}
@@ -144,7 +160,9 @@ export default function LessonVisual({ visual }: { visual: LessonVisualId }) {
           </label>
 
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-base-content/45 sm:col-span-2">
-            <span>Notes stay on this device and remain attached to this simulation.</span>
+            <span>
+              Notes stay on this device and remain attached to this simulation.
+            </span>
             {hasNote ? (
               <button
                 type="button"

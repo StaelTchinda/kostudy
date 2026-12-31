@@ -23,7 +23,7 @@ async function generateIcons() {
     await sharp(sourcePath)
       .resize(size, size, {
         fit: 'contain',
-        background: { r: 0, g: 0, b: 0, alpha: 0 }
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
       })
       .png()
       .toFile(path.join(iconsDir, filename));

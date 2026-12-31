@@ -53,28 +53,42 @@ const isStringArray = (value: unknown): value is string[] =>
 
 const normalizeIds = (ids: string[]): string[] => Array.from(new Set(ids));
 
-const inferSelectedPathIds = (paths: readonly LessonPath[], lessonIds: readonly string[]): string[] => {
+const inferSelectedPathIds = (
+  paths: readonly LessonPath[],
+  lessonIds: readonly string[],
+): string[] => {
   const selectedLessonIds = new Set(lessonIds);
   return paths
-    .filter((path) => path.lessonIds.every((lessonId) => selectedLessonIds.has(lessonId)))
+    .filter((path) =>
+      path.lessonIds.every((lessonId) => selectedLessonIds.has(lessonId)),
+    )
     .map((path) => path.id);
 };
 
-export function getMarketplaceQuestions<T extends SourcedQuestion>(questions: readonly T[]): T[] {
+export function getMarketplaceQuestions<T extends SourcedQuestion>(
+  questions: readonly T[],
+): T[] {
   return questions.filter((question) => question.source === 'default');
 }
 
-export function groupQuestionsByTopic<T extends TopicQuestion>(questions: readonly T[]): QuestionTopicGroup<T>[] {
+export function groupQuestionsByTopic<T extends TopicQuestion>(
+  questions: readonly T[],
+): QuestionTopicGroup<T>[] {
   const groups = new Map<string, T[]>();
   questions.forEach((question) => {
     const group = groups.get(question.category) || [];
     group.push(question);
     groups.set(question.category, group);
   });
-  return Array.from(groups, ([topic, groupedQuestions]) => ({ topic, questions: groupedQuestions }));
+  return Array.from(groups, ([topic, groupedQuestions]) => ({
+    topic,
+    questions: groupedQuestions,
+  }));
 }
 
-export function getMarketplaceLessons<T extends OriginLesson>(lessons: readonly T[]): T[] {
+export function getMarketplaceLessons<T extends OriginLesson>(
+  lessons: readonly T[],
+): T[] {
   return lessons.filter((lesson) => lesson.origin === 'built-in');
 }
 
@@ -82,14 +96,18 @@ export function getPersonalQuestions<T extends SourcedQuestion>(
   questions: readonly T[],
   selectedIds: ReadonlySet<string>,
 ): T[] {
-  return questions.filter((question) => question.source !== 'default' || selectedIds.has(question.id));
+  return questions.filter(
+    (question) => question.source !== 'default' || selectedIds.has(question.id),
+  );
 }
 
 export function getPersonalLessons<T extends OriginLesson>(
   lessons: readonly T[],
   selectedIds: ReadonlySet<string>,
 ): T[] {
-  return lessons.filter((lesson) => lesson.origin !== 'built-in' || selectedIds.has(lesson.id));
+  return lessons.filter(
+    (lesson) => lesson.origin !== 'built-in' || selectedIds.has(lesson.id),
+  );
 }
 
 export function getPersonalPaths<T extends LessonPath>(
@@ -104,10 +122,16 @@ export function getPersonalLessonIds(
   paths: readonly LessonPath[],
 ): string[] {
   const selectedPaths = getPersonalPaths(paths, new Set(selection.pathIds));
-  return normalizeIds([...selection.lessonIds, ...selectedPaths.flatMap((path) => path.lessonIds)]);
+  return normalizeIds([
+    ...selection.lessonIds,
+    ...selectedPaths.flatMap((path) => path.lessonIds),
+  ]);
 }
 
-const parseSelection = (value: unknown, paths: readonly LessonPath[]): PersonalContentSelection => {
+const parseSelection = (
+  value: unknown,
+  paths: readonly LessonPath[],
+): PersonalContentSelection => {
   if (
     typeof value !== 'object' ||
     value === null ||
@@ -134,7 +158,10 @@ const parseSelection = (value: unknown, paths: readonly LessonPath[]): PersonalC
   };
 };
 
-type PersonalContentCatalog = Pick<PersonalContentSelection, 'lessonIds' | 'questionIds'>;
+type PersonalContentCatalog = Pick<
+  PersonalContentSelection,
+  'lessonIds' | 'questionIds'
+>;
 
 export function initializePersonalContent(
   storage: PersonalContentStorage,
@@ -148,7 +175,9 @@ export function initializePersonalContent(
     return selection;
   }
 
-  const isLegacyLearner = LEGACY_LEARNING_STORAGE_KEYS.some((key) => storage.getItem(key) !== null);
+  const isLegacyLearner = LEGACY_LEARNING_STORAGE_KEYS.some(
+    (key) => storage.getItem(key) !== null,
+  );
   const lessonIds = isLegacyLearner ? normalizeIds(catalog.lessonIds) : [];
   const selection = isLegacyLearner
     ? {
@@ -162,7 +191,11 @@ export function initializePersonalContent(
   return selection;
 }
 
-export function toggleSelection(ids: readonly string[], id: string, selected: boolean): string[] {
+export function toggleSelection(
+  ids: readonly string[],
+  id: string,
+  selected: boolean,
+): string[] {
   const next = new Set(ids);
   if (selected) {
     next.add(id);
@@ -172,7 +205,11 @@ export function toggleSelection(ids: readonly string[], id: string, selected: bo
   return Array.from(next);
 }
 
-export function toggleSelectionGroup(ids: readonly string[], groupIds: readonly string[], selected: boolean): string[] {
+export function toggleSelectionGroup(
+  ids: readonly string[],
+  groupIds: readonly string[],
+  selected: boolean,
+): string[] {
   const next = new Set(ids);
   groupIds.forEach((id) => {
     if (selected) {

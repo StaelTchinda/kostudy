@@ -47,7 +47,11 @@ ${'{hint}'}"
 Note: The JSON format supports importing custom category emojis, while CSV does not.
 `;
 
-export default function ImportQuestionsModal({ onClose, onImport, error }: ImportQuestionsModalProps) {
+export default function ImportQuestionsModal({
+  onClose,
+  onImport,
+  error,
+}: ImportQuestionsModalProps) {
   const [format, setFormat] = useState<'json' | 'csv'>('json');
   const [rawText, setRawText] = useState('');
   const [fileName, setFileName] = useState('');
@@ -74,7 +78,9 @@ export default function ImportQuestionsModal({ onClose, onImport, error }: Impor
   };
 
   const hintText = format === 'json' ? jsonFormatHint : csvFormatHint;
-  const finalAiPrompt = aiPromptHint.replace('{format}', format.toUpperCase()).replace('{hint}', hintText);
+  const finalAiPrompt = aiPromptHint
+    .replace('{format}', format.toUpperCase())
+    .replace('{hint}', hintText);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
@@ -92,38 +98,51 @@ export default function ImportQuestionsModal({ onClose, onImport, error }: Impor
           >
             {t('importQuestionsModal.title')}
           </h3>
-        
+
           <div className="form-control mt-4">
             <label className="label">
-              <span className="label-text">{t('importQuestionsModal.importFormat')}</span>
+              <span className="label-text">
+                {t('importQuestionsModal.importFormat')}
+              </span>
             </label>
             <div className="flex gap-4">
               <label className="label cursor-pointer">
-                <input 
-                  type="radio" 
-                  name="format" 
-                  className="radio radio-primary" 
-                  checked={format === 'json'} 
-                  onChange={() => setFormat('json')} 
+                <input
+                  type="radio"
+                  name="format"
+                  className="radio radio-primary"
+                  checked={format === 'json'}
+                  onChange={() => setFormat('json')}
                 />
-                <span className="label-text ml-2">{t('importQuestionsModal.json')}</span>
+                <span className="label-text ml-2">
+                  {t('importQuestionsModal.json')}
+                </span>
               </label>
               <label className="label cursor-pointer">
-                <input 
-                  type="radio" 
-                  name="format" 
-                  className="radio radio-primary" 
-                  checked={format === 'csv'} 
-                  onChange={() => setFormat('csv')} 
+                <input
+                  type="radio"
+                  name="format"
+                  className="radio radio-primary"
+                  checked={format === 'csv'}
+                  onChange={() => setFormat('csv')}
                 />
-                <span className="label-text ml-2">{t('importQuestionsModal.csv')}</span>
+                <span className="label-text ml-2">
+                  {t('importQuestionsModal.csv')}
+                </span>
               </label>
             </div>
           </div>
 
           <div className="form-control mt-4">
-            <label htmlFor="file-upload" className="btn btn-outline rounded-2xl border-2 border-b-4">
-              {fileName ? `Selected: ${fileName}` : t('importQuestionsModal.dropFile', { format: format.toUpperCase() })}
+            <label
+              htmlFor="file-upload"
+              className="btn btn-outline rounded-2xl border-2 border-b-4"
+            >
+              {fileName
+                ? `Selected: ${fileName}`
+                : t('importQuestionsModal.dropFile', {
+                    format: format.toUpperCase(),
+                  })}
             </label>
             <input
               id="file-upload"
@@ -146,13 +165,19 @@ export default function ImportQuestionsModal({ onClose, onImport, error }: Impor
           </div>
 
           <div className="collapse collapse-arrow border border-base-300 bg-base-200 mt-4">
-            <input type="checkbox" /> 
+            <input type="checkbox" />
             <div className="collapse-title text-md font-medium flex justify-between items-center">
-              {t('importQuestionsModal.formatInfo', { format: format.toUpperCase() })}
+              {t('importQuestionsModal.formatInfo', {
+                format: format.toUpperCase(),
+              })}
               <ChevronDownIcon className="w-5 h-5 transition-transform duration-300" />
             </div>
-            <div className="collapse-content bg-base-100"> 
-              <p className="text-sm mt-2">{t('importQuestionsModal.formatInfo', { format: format.toUpperCase() })}</p>
+            <div className="collapse-content bg-base-100">
+              <p className="text-sm mt-2">
+                {t('importQuestionsModal.formatInfo', {
+                  format: format.toUpperCase(),
+                })}
+              </p>
               <pre className="text-xs bg-neutral text-neutral-content p-2 rounded-md my-2 overflow-x-auto">
                 {hintText}
               </pre>
@@ -167,9 +192,16 @@ export default function ImportQuestionsModal({ onClose, onImport, error }: Impor
           )}
 
           <div className="modal-action">
-            <button onClick={onClose} className="btn btn-ghost rounded-2xl">{t('importQuestionsModal.cancel')}</button>
-            <button onClick={handleImportClick} className="btn btn-primary rounded-2xl border-b-4 border-primary-focus
-                      hover:shadow-elevated active:translate-y-0.5 transition-all duration-150">{t('importQuestionsModal.import')}</button>
+            <button onClick={onClose} className="btn btn-ghost rounded-2xl">
+              {t('importQuestionsModal.cancel')}
+            </button>
+            <button
+              onClick={handleImportClick}
+              className="btn btn-primary rounded-2xl border-b-4 border-primary-focus
+                      hover:shadow-elevated active:translate-y-0.5 transition-all duration-150"
+            >
+              {t('importQuestionsModal.import')}
+            </button>
           </div>
         </div>
       </div>

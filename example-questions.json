@@ -24,7 +24,12 @@
     "question": "Who wrote 'To Kill a Mockingbird'?",
     "category": "Literature",
     "difficulty": "hard",
-    "options": ["Harper Lee", "J.K. Rowling", "Ernest Hemingway", "F. Scott Fitzgerald"],
+    "options": [
+      "Harper Lee",
+      "J.K. Rowling",
+      "Ernest Hemingway",
+      "F. Scott Fitzgerald"
+    ],
     "correctAnswer": 0
   }
 ]

@@ -21,8 +21,14 @@ export async function callKoStudyServerAI(args: {
     body: JSON.stringify(serverArgs),
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || 'KoStudy server AI request failed');
-  return { text: data.text || '', model: data.model || DEFAULT_TEXT_MODEL, provider: 'server', quota: data.quota };
+  if (!response.ok)
+    throw new Error(data.error || 'KoStudy server AI request failed');
+  return {
+    text: data.text || '',
+    model: data.model || DEFAULT_TEXT_MODEL,
+    provider: 'server',
+    quota: data.quota,
+  };
 }
 
 export async function callGeminiWithUserKey(args: {
@@ -32,6 +38,9 @@ export async function callGeminiWithUserKey(args: {
 }): Promise<KoStudyAIResponse> {
   const genAI = new GoogleGenAI({ apiKey: args.apiKey });
   const model = args.model || DEFAULT_TEXT_MODEL;
-  const result = await genAI.models.generateContent({ model, contents: args.contents });
+  const result = await genAI.models.generateContent({
+    model,
+    contents: args.contents,
+  });
   return { text: result.text || '', model, provider: 'byok' };
 }

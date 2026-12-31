@@ -8,8 +8,18 @@ interface TabButtonProps {
   responsive?: boolean;
 }
 
-export default function TabButton({ isActive, onClick, icon, label, responsive = true }: TabButtonProps) {
-  const abbreviated = label.split(' ').map((word) => word.charAt(0)).join('').toUpperCase();
+export default function TabButton({
+  isActive,
+  onClick,
+  icon,
+  label,
+  responsive = true,
+}: TabButtonProps) {
+  const abbreviated = label
+    .split(' ')
+    .map((word) => word.charAt(0))
+    .join('')
+    .toUpperCase();
 
   return (
     <button
@@ -24,13 +34,19 @@ export default function TabButton({ isActive, onClick, icon, label, responsive =
       }`}
       onClick={onClick}
     >
-      <span aria-hidden="true" className="mr-2">{icon}</span>
+      <span aria-hidden="true" className="mr-2">
+        {icon}
+      </span>
       {responsive ? (
         <>
           <span className="hidden xs:inline">{label}</span>
-          <span className="xs:hidden" aria-hidden="true">{abbreviated || label.charAt(0)}</span>
+          <span className="xs:hidden" aria-hidden="true">
+            {abbreviated || label.charAt(0)}
+          </span>
         </>
-      ) : label}
+      ) : (
+        label
+      )}
     </button>
   );
 }

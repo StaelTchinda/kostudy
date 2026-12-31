@@ -1,5 +1,6 @@
 // Media context types for AI generation and chat
-export type MediaContextType = 'none' | 'image' | 'video' | 'youtube' | 'audio' | 'pdf';
+export type MediaContextType =
+  'none' | 'image' | 'video' | 'youtube' | 'audio' | 'pdf';
 
 export interface MediaContext {
   type: MediaContextType;
@@ -14,30 +15,40 @@ export interface MediaUploadConfig {
   description: string;
 }
 
-export const MEDIA_CONFIGS: Record<MediaContextType, MediaUploadConfig | null> = {
-  none: null,
-  image: {
-    maxSize: 20 * 1024 * 1024, // 20MB
-    acceptedTypes: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
-    description: 'Upload an image (JPEG, PNG, GIF, WebP) up to 20MB'
-  },
-  video: {
-    maxSize: 100 * 1024 * 1024, // 100MB
-    acceptedTypes: ['video/mp4', 'video/avi', 'video/mov', 'video/webm'],
-    description: 'Upload a video (MP4, AVI, MOV, WebM) up to 100MB'
-  },
-  youtube: null, // YouTube URLs don't need file upload
-  audio: {
-    maxSize: 50 * 1024 * 1024, // 50MB
-    acceptedTypes: ['audio/mp3', 'audio/mpeg', 'audio/wav', 'audio/m4a', 'audio/ogg', 'audio/aac', 'audio/flac'],
-    description: 'Upload an audio file (MP3, WAV, M4A, OGG, AAC, FLAC) up to 50MB'
-  },
-  pdf: {
-    maxSize: 50 * 1024 * 1024, // 50MB
-    acceptedTypes: ['application/pdf'],
-    description: 'Upload a PDF document up to 50MB'
-  }
-};
+export const MEDIA_CONFIGS: Record<MediaContextType, MediaUploadConfig | null> =
+  {
+    none: null,
+    image: {
+      maxSize: 20 * 1024 * 1024, // 20MB
+      acceptedTypes: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
+      description: 'Upload an image (JPEG, PNG, GIF, WebP) up to 20MB',
+    },
+    video: {
+      maxSize: 100 * 1024 * 1024, // 100MB
+      acceptedTypes: ['video/mp4', 'video/avi', 'video/mov', 'video/webm'],
+      description: 'Upload a video (MP4, AVI, MOV, WebM) up to 100MB',
+    },
+    youtube: null, // YouTube URLs don't need file upload
+    audio: {
+      maxSize: 50 * 1024 * 1024, // 50MB
+      acceptedTypes: [
+        'audio/mp3',
+        'audio/mpeg',
+        'audio/wav',
+        'audio/m4a',
+        'audio/ogg',
+        'audio/aac',
+        'audio/flac',
+      ],
+      description:
+        'Upload an audio file (MP3, WAV, M4A, OGG, AAC, FLAC) up to 50MB',
+    },
+    pdf: {
+      maxSize: 50 * 1024 * 1024, // 50MB
+      acceptedTypes: ['application/pdf'],
+      description: 'Upload a PDF document up to 50MB',
+    },
+  };
 
 export const MEDIA_CONTEXT_LABELS: Record<MediaContextType, string> = {
   none: 'No Context',
@@ -45,7 +56,7 @@ export const MEDIA_CONTEXT_LABELS: Record<MediaContextType, string> = {
   video: 'Video',
   youtube: 'YouTube Video',
   audio: 'Audio',
-  pdf: 'PDF Document'
+  pdf: 'PDF Document',
 };
 
 export const MEDIA_CONTEXT_ICONS: Record<MediaContextType, string> = {
@@ -54,13 +65,16 @@ export const MEDIA_CONTEXT_ICONS: Record<MediaContextType, string> = {
   video: '🎥',
   youtube: '📺',
   audio: '🎵',
-  pdf: '📄'
+  pdf: '📄',
 };
 
 // Helper function to validate file type and size
-export function validateMediaFile(file: File, contextType: MediaContextType): { valid: boolean; error?: string } {
+export function validateMediaFile(
+  file: File,
+  contextType: MediaContextType,
+): { valid: boolean; error?: string } {
   const config = MEDIA_CONFIGS[contextType];
-  
+
   if (!config) {
     return { valid: false, error: 'Invalid context type' };
   }
@@ -71,7 +85,10 @@ export function validateMediaFile(file: File, contextType: MediaContextType): { 
   }
 
   if (!config.acceptedTypes.includes(file.type)) {
-    return { valid: false, error: `File type ${file.type} is not supported for ${contextType}` };
+    return {
+      valid: false,
+      error: `File type ${file.type} is not supported for ${contextType}`,
+    };
   }
 
   return { valid: true };
@@ -93,14 +110,15 @@ export function getFileExtension(mimeType: string): string {
     'audio/wav': 'wav',
     'audio/m4a': 'm4a',
     'audio/ogg': 'ogg',
-    'application/pdf': 'pdf'
+    'application/pdf': 'pdf',
   };
-  
+
   return mimeToExt[mimeType] || 'unknown';
 }
 
 // Helper function to check if YouTube URL is valid
 export function isValidYouTubeUrl(url: string): boolean {
-  const youtubeRegex = /^(https?:\/\/)?(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/)[a-zA-Z0-9_-]{11}(\?[^&\s]*)?(&[^&\s]*)*$/;
+  const youtubeRegex =
+    /^(https?:\/\/)?(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/)[a-zA-Z0-9_-]{11}(\?[^&\s]*)?(&[^&\s]*)*$/;
   return youtubeRegex.test(url);
 }

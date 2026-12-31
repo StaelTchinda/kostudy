@@ -8,7 +8,9 @@ export default function ShareScreen() {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const [shareMethod, setShareMethod] = useState('');
-  const [shareStatus, setShareStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [shareStatus, setShareStatus] = useState<'idle' | 'success' | 'error'>(
+    'idle',
+  );
 
   const handleShare = (method: string) => {
     setShareMethod(method);
@@ -35,8 +37,12 @@ export default function ShareScreen() {
 
       <div className="px-4 mt-8">
         <div className="bg-base-100 rounded-2xl p-6 border border-base-300 shadow-sm">
-          <h2 className="text-xl font-semibold mb-4">{t('shareScreen.inviteFriends')}</h2>
-          <p className="text-base-content/80 mb-6">{t('shareScreen.helpGrow')}</p>
+          <h2 className="text-xl font-semibold mb-4">
+            {t('shareScreen.inviteFriends')}
+          </h2>
+          <p className="text-base-content/80 mb-6">
+            {t('shareScreen.helpGrow')}
+          </p>
 
           <div className="grid grid-cols-2 gap-4 mb-8">
             {shareMethods.map((method) => (

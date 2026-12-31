@@ -4,11 +4,7 @@
   "description": "Test and enhance your knowledge through interactive quizzes",
   "start_url": "./",
   "display": "standalone",
-  "display_override": [
-    "window-controls-overlay",
-    "standalone",
-    "minimal-ui"
-  ],
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
   "background_color": "#EEF5FF",
   "theme_color": "#2196F3",
   "orientation": "portrait",

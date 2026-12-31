@@ -13,7 +13,7 @@ export interface ContentPage {
 }
 
 export interface AppConfig {
-  appName:string;
+  appName: string;
   theme: string;
   primaryColor: string;
   aboutPage: ContentPage;
@@ -42,22 +42,32 @@ export const config: AppConfig = {
     title: 'About This App',
     sections: [
       { type: 'heading', content: 'Welcome!' },
-      { type: 'paragraph', content: 'This is a customizable quiz application designed to be easily adapted for any topic. Built with modern web technologies, it offers a seamless and engaging user experience.' },
+      {
+        type: 'paragraph',
+        content:
+          'This is a customizable quiz application designed to be easily adapted for any topic. Built with modern web technologies, it offers a seamless and engaging user experience.',
+      },
       { type: 'heading', content: 'Core Features' },
-      { type: 'list', content: [
+      {
+        type: 'list',
+        content: [
           'Easy content customization via a single config file.',
           'Dynamic theming to match your brand.',
-          'Open-source and ready for contributions.'
-        ]
-      }
-    ]
+          'Open-source and ready for contributions.',
+        ],
+      },
+    ],
   },
   contactPage: {
     title: 'Contact Us',
     sections: [
       { type: 'heading', content: 'Get in Touch' },
-      { type: 'paragraph', content: 'Have questions, suggestions, or want to contribute? The best way to reach out is by opening an issue on our GitHub repository.' }
-    ]
+      {
+        type: 'paragraph',
+        content:
+          'Have questions, suggestions, or want to contribute? The best way to reach out is by opening an issue on our GitHub repository.',
+      },
+    ],
   },
   quizFeatures: {
     enableMultipleChoice: true,

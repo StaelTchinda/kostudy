@@ -4,7 +4,6 @@
 
 Substantial work must be resumable outside the current chat/worker/runtime. Use `docs/agent-work/` for repo-owned living state and handoffs.
 
-
 ## Project Source of Truth
 
 This repository participates in Youssef's cross-project source-of-truth system.

@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import Header from '../components/Header';
-import { EnvelopeIcon, CheckCircleIcon, XCircleIcon } from '@heroicons/react/24/outline';
+import {
+  EnvelopeIcon,
+  CheckCircleIcon,
+  XCircleIcon,
+} from '@heroicons/react/24/outline';
 
 export default function ContactScreen() {
   const { t } = useLanguage();
@@ -10,11 +14,15 @@ export default function ContactScreen() {
     email: '',
     message: '',
   });
-  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<
+    'idle' | 'sending' | 'success' | 'error'
+  >('idle');
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -39,7 +47,9 @@ export default function ContactScreen() {
         <div className="bg-base-100 rounded-2xl p-6 border border-base-300 shadow-sm">
           <div className="flex items-center mb-6">
             <EnvelopeIcon className="w-10 h-10 text-primary mr-4" />
-            <h2 className="text-2xl font-bold">{t('contactScreen.getInTouch')}</h2>
+            <h2 className="text-2xl font-bold">
+              {t('contactScreen.getInTouch')}
+            </h2>
           </div>
 
           <p className="text-base-content/80 mb-6">
@@ -49,14 +59,18 @@ export default function ContactScreen() {
           {status === 'success' && (
             <div className="bg-success/20 p-4 rounded-2xl flex items-center mb-6">
               <CheckCircleIcon className="w-6 h-6 text-success mr-3" />
-              <p className="text-success-content">{t('contactScreen.successMessage')}</p>
+              <p className="text-success-content">
+                {t('contactScreen.successMessage')}
+              </p>
             </div>
           )}
 
           {status === 'error' && (
             <div className="bg-error/20 p-4 rounded-2xl flex items-center mb-6">
               <XCircleIcon className="w-6 h-6 text-error mr-3" />
-              <p className="text-error-content">{t('contactScreen.errorMessage')}</p>
+              <p className="text-error-content">
+                {t('contactScreen.errorMessage')}
+              </p>
             </div>
           )}
 
@@ -94,7 +108,10 @@ export default function ContactScreen() {
             </div>
 
             <div className="mb-6">
-              <label htmlFor="message" className="block text-sm font-medium mb-1">
+              <label
+                htmlFor="message"
+                className="block text-sm font-medium mb-1"
+              >
                 {t('contactScreen.message')}
               </label>
               <textarea
@@ -117,7 +134,9 @@ export default function ContactScreen() {
                         border-b-4 border-primary-focus
                         disabled:opacity-70 disabled:cursor-not-allowed"
             >
-              {status === 'sending' ? t('contactScreen.sending') : t('contactScreen.sendMessage')}
+              {status === 'sending'
+                ? t('contactScreen.sending')
+                : t('contactScreen.sendMessage')}
             </button>
           </form>
         </div>

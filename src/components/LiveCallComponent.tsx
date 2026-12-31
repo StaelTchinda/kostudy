@@ -14,7 +14,7 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
   apiKey,
   context = '',
   onClose,
-  onCallStart
+  onCallStart,
 }) => {
   const { t } = useLanguage();
   const [isConnected, setIsConnected] = useState(false);
@@ -30,7 +30,7 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
   const audioSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const audioWorkletNodeRef = useRef<AudioWorkletNode | null>(null);
   const volumeWorkletNodeRef = useRef<AudioWorkletNode | null>(null);
-  
+
   // Refs for audio playback
   const outputAudioContextRef = useRef<AudioContext | null>(null);
   const nextStartTimeRef = useRef(0);
@@ -116,7 +116,7 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
 
   // Helper function to convert ArrayBuffer to base64
   const arrayBufferToBase64 = (buffer: ArrayBuffer): string => {
-    let binary = "";
+    let binary = '';
     const bytes = new Uint8Array(buffer);
     const len = bytes.byteLength;
     for (let i = 0; i < len; i++) {
@@ -133,7 +133,7 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
 
       // Step 1: Initialize GoogleGenAI Client
       const genAI = new GoogleGenAI({ apiKey });
-      
+
       // Test API key
       try {
         // Test API key by fetching models list (adaptable based on SDK docs)
@@ -148,8 +148,8 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
         audio: {
           sampleRate: 16000,
           echoCancellation: false,
-          noiseSuppression: true
-        }
+          noiseSuppression: true,
+        },
       });
       mediaStreamRef.current = stream;
 
@@ -168,11 +168,15 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
       outputAudioContextRef.current = outputAudioContext;
 
       // Step 4: Set up audio worklets
-      const workletBlob = new Blob([AudioRecordingWorklet], { type: 'application/javascript' });
+      const workletBlob = new Blob([AudioRecordingWorklet], {
+        type: 'application/javascript',
+      });
       const workletURL = URL.createObjectURL(workletBlob);
       await audioContext.audioWorklet.addModule(workletURL);
-      
-      const volumeWorkletBlob = new Blob([VolumeMeterWorklet], { type: 'application/javascript' });
+
+      const volumeWorkletBlob = new Blob([VolumeMeterWorklet], {
+        type: 'application/javascript',
+      });
       const volumeWorkletURL = URL.createObjectURL(volumeWorkletBlob);
       await audioContext.audioWorklet.addModule(volumeWorkletURL);
 
@@ -183,10 +187,16 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
       const gainNode = audioContext.createGain();
       gainNode.gain.value = 1;
 
-      const audioWorkletNode = new AudioWorkletNode(audioContext, 'audio-processing-worklet');
+      const audioWorkletNode = new AudioWorkletNode(
+        audioContext,
+        'audio-processing-worklet',
+      );
       audioWorkletNodeRef.current = audioWorkletNode;
 
-      const volumeWorkletNode = new AudioWorkletNode(audioContext, 'volume-meter');
+      const volumeWorkletNode = new AudioWorkletNode(
+        audioContext,
+        'volume-meter',
+      );
       volumeWorkletNodeRef.current = volumeWorkletNode;
 
       // Connect audio nodes
@@ -196,10 +206,10 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
 
       // Step 5: Connect to Gemini Live API
       setStatus('Connecting to Gemini...');
-      
-      const systemPrompt = context 
+
+      const systemPrompt = context
         ? `You are a helpful AI tutor. The user is working on a quiz application. Here's their current context: ${context}. Please help them with their questions and provide educational support.`
-        : 'You are a helpful AI assistant. Please respond naturally to the user\'s voice input.';
+        : "You are a helpful AI assistant. Please respond naturally to the user's voice input.";
 
       // Use speech recognition and regular Gemini model for voice interaction
       // Build a function to send prompts using the Gemini SDK (as per @google/genai v1.x docs)
@@ -207,7 +217,9 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
         // The SDK supports multimodal content as an array (see AIGenerationTab), but for simple text, a string can be passed.
         // systemInstruction is not part of GenerateContentParameters in this SDK version.
         // Add to contents as context text instead.
-        const contextPrompt = systemPrompt ? systemPrompt + '\n' + userPrompt : userPrompt;
+        const contextPrompt = systemPrompt
+          ? systemPrompt + '\n' + userPrompt
+          : userPrompt;
         const response = await genAI.models.generateContent({
           model: DEFAULT_TEXT_MODEL,
           contents: contextPrompt,
@@ -216,7 +228,9 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
       };
 
       // Set up speech recognition
-      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      const SpeechRecognition =
+        (window as any).SpeechRecognition ||
+        (window as any).webkitSpeechRecognition;
       if (!SpeechRecognition) {
         throw new Error('Speech recognition not supported in this browser');
       }
@@ -232,7 +246,7 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
 
       recognition.onresult = async (event: any) => {
         interimTranscript = '';
-        
+
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const transcript = event.results[i][0].transcript;
           if (event.results[i].isFinal) {
@@ -247,25 +261,24 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
           isProcessing = true;
           setStatus('Processing your message...');
           setIsAISpeaking(true);
-          
+
           try {
             const response = await sendPrompt(finalTranscript);
-            
+
             // Use text-to-speech for response
             const utterance = new SpeechSynthesisUtterance(response);
             utterance.rate = 0.9;
             utterance.pitch = 1;
             utterance.volume = 1;
-            
+
             utterance.onend = () => {
               setIsAISpeaking(false);
               setStatus('Listening...');
               isProcessing = false;
               finalTranscript = '';
             };
-            
+
             speechSynthesis.speak(utterance);
-            
           } catch (error) {
             console.error('Error processing speech:', error);
             setError('Error processing your message');
@@ -280,7 +293,9 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
       recognition.onerror = (event: any) => {
         console.error('Speech recognition error:', event.error);
         if (event.error === 'not-allowed') {
-          setError('Microphone access denied. Please allow microphone access and try again.');
+          setError(
+            'Microphone access denied. Please allow microphone access and try again.',
+          );
         } else {
           setError(`Speech recognition error: ${event.error}`);
         }
@@ -299,7 +314,7 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
 
       // Start speech recognition
       recognition.start();
-      
+
       setIsConnected(true);
       setIsRecording(true);
       setStatus('Connected! Listening...');
@@ -316,23 +331,30 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
         },
         sendRealtimeInput: (data: any) => {
           // Audio worklet data - not needed for speech recognition approach
-          console.log('Audio data received (not used in speech recognition mode):', data);
+          console.log(
+            'Audio data received (not used in speech recognition mode):',
+            data,
+          );
         },
-        recognition: recognition
+        recognition: recognition,
       };
 
       // Step 6: Handle audio data from worklet
       audioWorkletNode.port.onmessage = (event) => {
-        if (event.data.eventType === 'audioData' && sessionRef.current && isConnected) {
+        if (
+          event.data.eventType === 'audioData' &&
+          sessionRef.current &&
+          isConnected
+        ) {
           const audioDataBuffer = event.data.audioData;
           const base64AudioData = arrayBufferToBase64(audioDataBuffer);
-          
+
           try {
             sessionRef.current.sendRealtimeInput({
               media: {
                 data: base64AudioData,
-                mimeType: `audio/pcm;rate=16000`
-              }
+                mimeType: `audio/pcm;rate=16000`,
+              },
             });
             totalBytesSentRef.current += audioDataBuffer.byteLength;
           } catch (sendError) {
@@ -346,7 +368,10 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
         if (event.data.volume !== undefined) {
           // You can use this for visual feedback if needed
           // For now, we'll just log it in development
-          if (process.env.NODE_ENV === 'development' && event.data.volume > 0.1) {
+          if (
+            process.env.NODE_ENV === 'development' &&
+            event.data.volume > 0.1
+          ) {
             console.log('Volume level:', event.data.volume);
           }
         }
@@ -355,14 +380,12 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
       // Clean up blob URLs
       URL.revokeObjectURL(workletURL);
       URL.revokeObjectURL(volumeWorkletURL);
-
     } catch (error) {
       console.error('Error starting call:', error);
       setError(error instanceof Error ? error.message : 'Failed to start call');
       stopCall();
     }
   }, [apiKey, context, isConnected]);
-
 
   // Stop the live call session
   const stopCall = useCallback(async () => {
@@ -416,7 +439,7 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
 
     // Stop media stream
     if (mediaStreamRef.current) {
-      mediaStreamRef.current.getTracks().forEach(track => track.stop());
+      mediaStreamRef.current.getTracks().forEach((track) => track.stop());
       mediaStreamRef.current = null;
     }
 
@@ -430,7 +453,10 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
       audioContextRef.current = null;
     }
 
-    if (outputAudioContextRef.current && outputAudioContextRef.current.state !== 'closed') {
+    if (
+      outputAudioContextRef.current &&
+      outputAudioContextRef.current.state !== 'closed'
+    ) {
       try {
         await outputAudioContextRef.current.close();
       } catch (e) {
@@ -466,10 +492,7 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
       <div className="bg-base-100 rounded-2xl p-6 max-w-md w-full mx-4 border-2 border-b-4 border-base-300 shadow-xl">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold">{t('liveCallComponent.title')}</h2>
-          <button
-            onClick={onClose}
-            className="btn btn-ghost btn-circle"
-          >
+          <button onClick={onClose} className="btn btn-ghost btn-circle">
             ✕
           </button>
         </div>
@@ -505,7 +528,7 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
           </div>
 
           <p className="text-sm text-gray-600 mb-2">{status}</p>
-          
+
           {error && (
             <p className="text-sm text-red-600 bg-red-50 p-2 rounded">
               {error}
@@ -516,12 +539,13 @@ const LiveCallComponent: React.FC<LiveCallComponentProps> = ({
         <div className="text-xs text-gray-500 text-center">
           {context && (
             <p className="mb-2">
-              <strong>{t('liveCallComponent.context')}</strong> {t('liveCallComponent.contextDescription')}
+              <strong>{t('liveCallComponent.context')}</strong>{' '}
+              {t('liveCallComponent.contextDescription')}
             </p>
           )}
           <p>
-            Click the phone button to start/stop the voice call. 
-            Make sure to allow microphone access when prompted.
+            Click the phone button to start/stop the voice call. Make sure to
+            allow microphone access when prompted.
           </p>
         </div>
       </div>

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildQuestionTopicPerformance, buildLessonProgressSummary } from '../src/utils/personalProgress.ts';
+import {
+  buildQuestionTopicPerformance,
+  buildLessonProgressSummary,
+} from '../src/utils/personalProgress.ts';
 import type { LearningState } from '../src/utils/learningState.ts';
 import type { Lesson } from '../src/types/lesson.ts';
 import type { LessonProgressState } from '../src/utils/lessonProgress.ts';
@@ -37,7 +40,10 @@ const lesson = (id: string, blockIds: string[]): Lesson => ({
 });
 
 test('question topic performance is calculated only from the supplied personal questions', () => {
-  const personalQuestions = [question('personal-a', 'Physics'), question('personal-b', 'Physics')];
+  const personalQuestions = [
+    question('personal-a', 'Physics'),
+    question('personal-b', 'Physics'),
+  ];
   const learningState: LearningState = {
     'personal-a': {
       attempts: 2,
@@ -63,20 +69,26 @@ test('question topic performance is calculated only from the supplied personal q
     },
   };
 
-  assert.deepEqual(buildQuestionTopicPerformance(personalQuestions, learningState), [
-    {
-      topic: 'Physics',
-      totalQuestions: 2,
-      practicedQuestions: 1,
-      attempts: 2,
-      correctAttempts: 1,
-      accuracy: 50,
-    },
-  ]);
+  assert.deepEqual(
+    buildQuestionTopicPerformance(personalQuestions, learningState),
+    [
+      {
+        topic: 'Physics',
+        totalQuestions: 2,
+        practicedQuestions: 1,
+        attempts: 2,
+        correctAttempts: 1,
+        accuracy: 50,
+      },
+    ],
+  );
 });
 
 test('lesson progress summary counts only the supplied personal lessons', () => {
-  const personalLessons = [lesson('selected-complete', ['a', 'b']), lesson('selected-started', ['c', 'd'])];
+  const personalLessons = [
+    lesson('selected-complete', ['a', 'b']),
+    lesson('selected-started', ['c', 'd']),
+  ];
   const lessonProgress: LessonProgressState = {
     'selected-complete': {
       startedAt: 1,
@@ -102,9 +114,12 @@ test('lesson progress summary counts only the supplied personal lessons', () => 
     },
   };
 
-  assert.deepEqual(buildLessonProgressSummary(personalLessons, lessonProgress), {
-    totalLessons: 2,
-    startedLessons: 2,
-    completedLessons: 1,
-  });
+  assert.deepEqual(
+    buildLessonProgressSummary(personalLessons, lessonProgress),
+    {
+      totalLessons: 2,
+      startedLessons: 2,
+      completedLessons: 1,
+    },
+  );
 });

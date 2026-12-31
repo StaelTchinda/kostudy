@@ -55,6 +55,15 @@ export const ru = {
     aiAssistantDesc: 'Получите помощь с трудными вопросами',
     customQuestions: 'Пользовательские вопросы',
     customQuestionsDesc: 'Создавайте и управляйте своим контентом',
+    needsReviewOnly: 'Только для повторения',
+    examReady: 'готово к экзамену',
+    needsReview: 'нужно повторить',
+    allExamReady: 'Все вопросы готовы к экзамену',
+    allExamReadyDescription:
+      'Отличная работа. Покажите все вопросы, если хотите продолжить практику.',
+    showAllQuestions: 'Показать все вопросы',
+    examReadyProgress: 'Готовность к экзамену',
+    reviewNow: 'Повторить {{count}} сейчас',
   },
   categoriesScreen: {
     title: 'Категории',
@@ -76,6 +85,11 @@ export const ru = {
     continueStreak: 'Продолжить серию',
     loading: 'Загрузка...',
     unsupportedQuestionType: 'Неподдерживаемый тип вопроса',
+    examReady: 'Готово к экзамену',
+    streakProgress: 'Прогресс: {{count}}/{{threshold}}',
+    showHint: 'Показать подсказку',
+    hint: 'Подсказка',
+    close: 'Закрыть',
   },
   resultsScreen: {
     title: 'Результаты',
@@ -98,6 +112,8 @@ export const ru = {
     correctAnswers: 'Правильные ответы: {{count}}',
     continue: 'Продолжить',
     reviewMistakes: 'Повторить ошибки',
+    examReadyCount: 'Готово к экзамену: {{count}}',
+    needsReviewCount: 'Нужно повторить: {{count}}',
   },
   achievementsScreen: {
     title: 'Достижения',

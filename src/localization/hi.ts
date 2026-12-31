@@ -55,6 +55,15 @@ export const hi = {
     aiAssistantDesc: 'कठिन प्रश्नों में सहायता प्राप्त करें',
     customQuestions: 'कस्टम प्रश्न',
     customQuestionsDesc: 'अपनी खुद की सामग्री बनाएं और प्रबंधित करें',
+    needsReviewOnly: 'केवल समीक्षा चाहिए',
+    examReady: 'परीक्षा के लिए तैयार',
+    needsReview: 'समीक्षा चाहिए',
+    allExamReady: 'सभी प्रश्न परीक्षा के लिए तैयार हैं',
+    allExamReadyDescription:
+      'बहुत अच्छा। अगर आप अभ्यास जारी रखना चाहते हैं तो सभी प्रश्न दिखाएँ।',
+    showAllQuestions: 'सभी प्रश्न दिखाएँ',
+    examReadyProgress: 'परीक्षा तैयारी प्रगति',
+    reviewNow: 'अभी {{count}} की समीक्षा करें',
   },
   categoriesScreen: {
     title: 'श्रेणियाँ',
@@ -73,6 +82,11 @@ export const hi = {
     question: 'प्रशन',
     showExplanation: 'स्पष्टीकरण दिखाएं',
     continueStreak: 'स्ट्रीक जारी रखें',
+    examReady: 'परीक्षा के लिए तैयार',
+    streakProgress: 'प्रगति: {{count}}/{{threshold}}',
+    showHint: 'संकेत दिखाएँ',
+    hint: 'संकेत',
+    close: 'बंद करें',
   },
   resultsScreen: {
     title: 'परिणाम',
@@ -94,6 +108,8 @@ export const hi = {
     correctAnswers: 'सही उत्तर: {{count}}',
     continue: 'जारी रखें',
     reviewMistakes: 'गलतियों की समीक्षा करें',
+    examReadyCount: 'परीक्षा के लिए तैयार: {{count}}',
+    needsReviewCount: 'समीक्षा चाहिए: {{count}}',
   },
   achievementsScreen: {
     title: 'उपलब्धियाँ',

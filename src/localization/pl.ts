@@ -55,6 +55,15 @@ export const pl = {
     aiAssistantDesc: 'Uzyskaj pomoc w trudnych pytaniach',
     customQuestions: 'Niestandardowe pytania',
     customQuestionsDesc: 'Twórz i zarządzaj własną treścią',
+    needsReviewOnly: 'Tylko do powtórki',
+    examReady: 'gotowe do egzaminu',
+    needsReview: 'do powtórki',
+    allExamReady: 'Wszystkie pytania są gotowe do egzaminu',
+    allExamReadyDescription:
+      'Świetna robota. Pokaż wszystkie pytania, jeśli chcesz ćwiczyć dalej.',
+    showAllQuestions: 'Pokaż wszystkie pytania',
+    examReadyProgress: 'Postęp do egzaminu',
+    reviewNow: 'Powtórz teraz {{count}}',
   },
   categoriesScreen: {
     title: 'Kategorie',
@@ -76,6 +85,11 @@ export const pl = {
     continueStreak: 'Kontynuuj serię',
     loading: 'Ładowanie...',
     unsupportedQuestionType: 'Nieobsługiwany typ pytania',
+    examReady: 'Gotowe do egzaminu',
+    streakProgress: 'Postęp: {{count}}/{{threshold}}',
+    showHint: 'Pokaż podpowiedź',
+    hint: 'Podpowiedź',
+    close: 'Zamknij',
   },
   resultsScreen: {
     title: 'Wyniki',
@@ -97,6 +111,8 @@ export const pl = {
     correctAnswers: 'Poprawne odpowiedzi: {{count}}',
     continue: 'Kontynuuj',
     reviewMistakes: 'Powtórz błędy',
+    examReadyCount: 'Gotowe do egzaminu: {{count}}',
+    needsReviewCount: 'Do powtórki: {{count}}',
   },
   achievementsScreen: {
     title: 'Osiągnięcia',

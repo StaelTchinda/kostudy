@@ -55,6 +55,15 @@ export const nl = {
     aiAssistantDesc: 'Krijg hulp bij moeilijke vragen',
     customQuestions: 'Aangepaste Vragen',
     customQuestionsDesc: 'Maak en beheer je eigen inhoud',
+    needsReviewOnly: 'Alleen nog oefenen',
+    examReady: 'examenklaar',
+    needsReview: 'nog oefenen',
+    allExamReady: 'Alle vragen zijn examenklaar',
+    allExamReadyDescription:
+      'Goed gedaan. Toon alle vragen als je toch wilt blijven oefenen.',
+    showAllQuestions: 'Alle vragen tonen',
+    examReadyProgress: 'Examenvoortgang',
+    reviewNow: 'Nu {{count}} herhalen',
   },
   categoriesScreen: {
     title: 'Categorieën',
@@ -76,6 +85,11 @@ export const nl = {
     continueStreak: 'Reeks Voortzetten',
     loading: 'Laden...',
     unsupportedQuestionType: 'Niet-ondersteund vraagtype',
+    examReady: 'Examenklaar',
+    streakProgress: 'Voortgang: {{count}}/{{threshold}}',
+    showHint: 'Hint tonen',
+    hint: 'Hint',
+    close: 'Sluiten',
   },
   resultsScreen: {
     title: 'Resultaten',
@@ -97,6 +111,8 @@ export const nl = {
     correctAnswers: 'Correcte Antwoorden: {{count}}',
     continue: 'Doorgaan',
     reviewMistakes: 'Herzie Fouten',
+    examReadyCount: 'Examenklaar: {{count}}',
+    needsReviewCount: 'Nog oefenen: {{count}}',
   },
   achievementsScreen: {
     title: 'Prestaties',

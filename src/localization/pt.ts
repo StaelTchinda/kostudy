@@ -55,6 +55,15 @@ export const pt = {
     aiAssistantDesc: 'Obtenha ajuda com perguntas difíceis',
     customQuestions: 'Perguntas Personalizadas',
     customQuestionsDesc: 'Crie e gerencie seu próprio conteúdo',
+    needsReviewOnly: 'Só a rever',
+    examReady: 'prontas para exame',
+    needsReview: 'a rever',
+    allExamReady: 'Todas as perguntas estão prontas para o exame',
+    allExamReadyDescription:
+      'Bom trabalho. Mostre todas as perguntas se quiser continuar a praticar.',
+    showAllQuestions: 'Mostrar todas as perguntas',
+    examReadyProgress: 'Progresso para exame',
+    reviewNow: 'Rever {{count}} agora',
   },
   categoriesScreen: {
     title: 'Categorias',
@@ -76,6 +85,11 @@ export const pt = {
     continueStreak: 'Continuar Sequência',
     loading: 'Carregando...',
     unsupportedQuestionType: 'Tipo de pergunta não suportado',
+    examReady: 'Pronta para exame',
+    streakProgress: 'Progresso: {{count}}/{{threshold}}',
+    showHint: 'Mostrar dica',
+    hint: 'Dica',
+    close: 'Fechar',
   },
   resultsScreen: {
     title: 'Resultados',
@@ -97,6 +111,8 @@ export const pt = {
     correctAnswers: 'Respostas Corretas: {{count}}',
     continue: 'Continuar',
     reviewMistakes: 'Revisar Erros',
+    examReadyCount: 'Prontas para exame: {{count}}',
+    needsReviewCount: 'A rever: {{count}}',
   },
   achievementsScreen: {
     title: 'Conquistas',

@@ -60,6 +60,15 @@ export const fr = {
     aiAppStudio: "Studio d'Applications IA",
     aiAppStudioDesc:
       "Créez des jeux, des leçons et des simulations interactives avec l'IA",
+    needsReviewOnly: 'À revoir uniquement',
+    examReady: 'prêtes pour l’examen',
+    needsReview: 'à revoir',
+    allExamReady: 'Toutes les questions sont prêtes pour l’examen',
+    allExamReadyDescription:
+      'Bon travail. Affichez toutes les questions si vous voulez continuer à vous entraîner.',
+    showAllQuestions: 'Afficher toutes les questions',
+    examReadyProgress: 'Progression examen',
+    reviewNow: 'Réviser {{count}} maintenant',
   },
   categoriesScreen: {
     title: 'Catégories',
@@ -81,6 +90,11 @@ export const fr = {
     continueStreak: 'Continuer la série',
     loading: 'Chargement...',
     unsupportedQuestionType: 'Type de question non pris en charge',
+    examReady: 'Prête pour l’examen',
+    streakProgress: 'Progression : {{count}}/{{threshold}}',
+    showHint: 'Afficher l’indice',
+    hint: 'Indice',
+    close: 'Fermer',
   },
   resultsScreen: {
     title: 'Résultats',
@@ -102,6 +116,8 @@ export const fr = {
     correctAnswers: 'Réponses correctes : {{count}}',
     continue: 'Continuer',
     reviewMistakes: 'Réviser les erreurs',
+    examReadyCount: 'Prêtes pour l’examen : {{count}}',
+    needsReviewCount: 'À revoir : {{count}}',
   },
   achievementsScreen: {
     title: 'Réalisations',

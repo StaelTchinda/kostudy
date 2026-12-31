@@ -1,13 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { AIOrchestrator, GenerationRequest, OrchestrationResult, ConversationTurn, TaskStep } from '../services/aiOrchestrator';
+import {
+  AIOrchestrator,
+  GenerationRequest,
+  OrchestrationResult,
+  ConversationTurn,
+  TaskStep,
+} from '../services/aiOrchestrator';
 import { useQuestions } from '../hooks/useQuestions';
 import { useCustomQuestions } from '../hooks/useCustomQuestions';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { AIProvider, DEFAULT_AI_PROVIDER } from '../types/aiProvider';
 import { callKoStudyServerAI } from '../services/aiClient';
-import { 
-  CpuChipIcon, 
-  UserIcon, 
+import {
+  CpuChipIcon,
+  UserIcon,
   PlayIcon,
   CheckCircleIcon,
   ExclamationCircleIcon,
@@ -17,7 +23,7 @@ import {
   CodeBracketIcon,
   EyeIcon,
   ArrowPathIcon,
-  ChatBubbleLeftRightIcon
+  ChatBubbleLeftRightIcon,
 } from '@heroicons/react/24/outline';
 
 interface AIDevAgentProps {
@@ -28,13 +34,19 @@ interface AIDevAgentProps {
 const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
   const { getCategories, allQuestions } = useQuestions();
   useCustomQuestions();
-  const [aiProvider] = useLocalStorage<AIProvider>('aiProvider', DEFAULT_AI_PROVIDER);
+  const [aiProvider] = useLocalStorage<AIProvider>(
+    'aiProvider',
+    DEFAULT_AI_PROVIDER,
+  );
   const useByok = aiProvider === 'byok' && !!apiKey;
-  
+
   const [orchestrator] = useState(() => new AIOrchestrator(apiKey));
   const [isProcessing, setIsProcessing] = useState(false);
-  const [currentResult, setCurrentResult] = useState<OrchestrationResult | null>(null);
-  const [conversationHistory, setConversationHistory] = useState<ConversationTurn[]>([]);
+  const [currentResult, setCurrentResult] =
+    useState<OrchestrationResult | null>(null);
+  const [conversationHistory, setConversationHistory] = useState<
+    ConversationTurn[]
+  >([]);
   const [userInput, setUserInput] = useState('');
   const [feedbackInput, setFeedbackInput] = useState('');
   const [showAdvancedOptions, setShowAdvancedOptions] = useState(false);
@@ -42,10 +54,10 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
     includeImages: false,
     includeInteractivity: true,
     style: 'educational' as const,
-    complexity: 'intermediate' as const
+    complexity: 'intermediate' as const,
   });
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  
+
   const chatEndRef = useRef<HTMLDivElement>(null);
   const categories = getCategories();
 
@@ -53,7 +65,12 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [conversationHistory]);
 
-  const createServerResult = (prompt: string, aiText: string, model: string, quota?: { used: number; remaining: number }): OrchestrationResult => ({
+  const createServerResult = (
+    prompt: string,
+    aiText: string,
+    model: string,
+    quota?: { used: number; remaining: number },
+  ): OrchestrationResult => ({
     success: true,
     taskPlan: {
       id: `server_plan_${Date.now()}`,
@@ -99,15 +116,15 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
     if (!userInput.trim()) return;
 
     setIsProcessing(true);
-    
+
     const request: GenerationRequest = {
       userPrompt: userInput,
       context: {
         categories: selectedCategories,
         userQuestions: allQuestions,
-        mistakes: [] // Could be populated from user's mistake history
+        mistakes: [], // Could be populated from user's mistake history
       },
-      preferences
+      preferences,
     };
 
     try {
@@ -119,9 +136,14 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
         const prompt = `You are KoStudy's AI Development Agent. Create useful educational content for this request.\n\nUSER REQUEST:\n${request.userPrompt}\n\nPREFERENCES:\n${JSON.stringify(request.preferences, null, 2)}\n\nFOCUS CATEGORIES:\n${request.context?.categories?.join(', ') || 'none'}\n\nReturn a structured answer with:\n1. A short plan\n2. The generated educational content\n3. A small quiz or activity\n4. A suggested next improvement`;
         const aiResponse = await callKoStudyServerAI({
           task: 'orchestration',
-                    prompt,
+          prompt,
         });
-        result = createServerResult(request.userPrompt, aiResponse.text, aiResponse.model, aiResponse.quota);
+        result = createServerResult(
+          request.userPrompt,
+          aiResponse.text,
+          aiResponse.model,
+          aiResponse.quota,
+        );
       }
 
       setCurrentResult(result);
@@ -143,7 +165,7 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
     } else {
       const aiResponse = await callKoStudyServerAI({
         task: 'orchestration_feedback',
-                prompt: `Refine the previous KoStudy AI result using this feedback.\n\nPrevious result:\n${currentResult?.generatedContent.textContent?.join('\n\n') || 'No previous result'}\n\nUser feedback:\n${feedbackInput}`,
+        prompt: `Refine the previous KoStudy AI result using this feedback.\n\nPrevious result:\n${currentResult?.generatedContent.textContent?.join('\n\n') || 'No previous result'}\n\nUser feedback:\n${feedbackInput}`,
       });
 
       const updatedHistory: ConversationTurn[] = [
@@ -163,14 +185,21 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
       ];
 
       setConversationHistory(updatedHistory);
-      setCurrentResult(prev => prev ? {
-        ...prev,
-        generatedContent: {
-          ...prev.generatedContent,
-          textContent: [...(prev.generatedContent.textContent || []), aiResponse.text],
-        },
-        conversationHistory: updatedHistory,
-      } : prev);
+      setCurrentResult((prev) =>
+        prev
+          ? {
+              ...prev,
+              generatedContent: {
+                ...prev.generatedContent,
+                textContent: [
+                  ...(prev.generatedContent.textContent || []),
+                  aiResponse.text,
+                ],
+              },
+              conversationHistory: updatedHistory,
+            }
+          : prev,
+      );
     }
 
     setFeedbackInput('');
@@ -228,9 +257,13 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
             <CpuChipIcon className="w-8 h-8 text-purple-500" />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-base-content">AI Development Agent</h2>
+            <h2 className="text-2xl font-bold text-base-content">
+              AI Development Agent
+            </h2>
             <p className="text-base-content/70">
-              {useByok ? 'Using your local BYOK Gemini key' : 'Using KoStudy Server AI for free text generation'}
+              {useByok
+                ? 'Using your local BYOK Gemini key'
+                : 'Using KoStudy Server AI for free text generation'}
             </p>
           </div>
         </div>
@@ -238,7 +271,11 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
 
       {!useByok && (
         <div className="alert alert-info">
-          <span>Server mode uses KoStudy's Gemini key and never receives your personal API key. Image generation and advanced media features remain BYOK-only for now.</span>
+          <span>
+            Server mode uses KoStudy's Gemini key and never receives your
+            personal API key. Image generation and advanced media features
+            remain BYOK-only for now.
+          </span>
         </div>
       )}
 
@@ -260,8 +297,8 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
 
         {/* Advanced Options */}
         <div className="collapse collapse-arrow bg-base-200">
-          <input 
-            type="checkbox" 
+          <input
+            type="checkbox"
             checked={showAdvancedOptions}
             onChange={(e) => setShowAdvancedOptions(e.target.checked)}
           />
@@ -275,7 +312,12 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
                 <label className="block text-sm font-medium mb-2">Style</label>
                 <select
                   value={preferences.style}
-                  onChange={(e) => setPreferences(prev => ({ ...prev, style: e.target.value as any }))}
+                  onChange={(e) =>
+                    setPreferences((prev) => ({
+                      ...prev,
+                      style: e.target.value as any,
+                    }))
+                  }
                   className="select select-bordered w-full"
                 >
                   <option value="educational">Educational</option>
@@ -285,10 +327,17 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Complexity</label>
+                <label className="block text-sm font-medium mb-2">
+                  Complexity
+                </label>
                 <select
                   value={preferences.complexity}
-                  onChange={(e) => setPreferences(prev => ({ ...prev, complexity: e.target.value as any }))}
+                  onChange={(e) =>
+                    setPreferences((prev) => ({
+                      ...prev,
+                      complexity: e.target.value as any,
+                    }))
+                  }
                   className="select select-bordered w-full"
                 >
                   <option value="beginner">Beginner</option>
@@ -304,17 +353,29 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
                 <input
                   type="checkbox"
                   checked={preferences.includeImages}
-                  onChange={(e) => setPreferences(prev => ({ ...prev, includeImages: e.target.checked }))}
+                  onChange={(e) =>
+                    setPreferences((prev) => ({
+                      ...prev,
+                      includeImages: e.target.checked,
+                    }))
+                  }
                   className="checkbox checkbox-primary"
                   disabled={!useByok}
                 />
-                <span className="text-sm">Include AI-generated images {useByok ? '' : '(BYOK only)'}</span>
+                <span className="text-sm">
+                  Include AI-generated images {useByok ? '' : '(BYOK only)'}
+                </span>
               </label>
               <label className="flex items-center space-x-2">
                 <input
                   type="checkbox"
                   checked={preferences.includeInteractivity}
-                  onChange={(e) => setPreferences(prev => ({ ...prev, includeInteractivity: e.target.checked }))}
+                  onChange={(e) =>
+                    setPreferences((prev) => ({
+                      ...prev,
+                      includeInteractivity: e.target.checked,
+                    }))
+                  }
                   className="checkbox checkbox-primary"
                 />
                 <span className="text-sm">Include interactive elements</span>
@@ -334,9 +395,11 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
                       checked={selectedCategories.includes(category)}
                       onChange={(e) => {
                         if (e.target.checked) {
-                          setSelectedCategories(prev => [...prev, category]);
+                          setSelectedCategories((prev) => [...prev, category]);
                         } else {
-                          setSelectedCategories(prev => prev.filter(c => c !== category));
+                          setSelectedCategories((prev) =>
+                            prev.filter((c) => c !== category),
+                          );
                         }
                       }}
                       className="checkbox checkbox-sm checkbox-primary"
@@ -352,7 +415,11 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
         {/* Generate Button */}
         <button
           onClick={handleStartGeneration}
-          disabled={isProcessing || !userInput.trim() || (aiProvider === 'byok' && !apiKey)}
+          disabled={
+            isProcessing ||
+            !userInput.trim() ||
+            (aiProvider === 'byok' && !apiKey)
+          }
           className="btn btn-primary btn-lg w-full"
         >
           {isProcessing ? (
@@ -376,31 +443,37 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
             <SparklesIcon className="w-5 h-5 mr-2" />
             Task Plan: {currentResult.taskPlan.description}
           </h3>
-          
+
           <div className="grid gap-3">
             {currentResult.taskPlan.steps.map((step, index) => (
               <div
                 key={step.id}
                 className={`flex items-center space-x-3 p-3 rounded-lg border-2 transition-all ${
-                  step.status === 'completed' ? 'border-success bg-success/5' :
-                  step.status === 'in_progress' ? 'border-warning bg-warning/5' :
-                  step.status === 'failed' ? 'border-error bg-error/5' :
-                  'border-base-300 bg-base-100'
+                  step.status === 'completed'
+                    ? 'border-success bg-success/5'
+                    : step.status === 'in_progress'
+                      ? 'border-warning bg-warning/5'
+                      : step.status === 'failed'
+                        ? 'border-error bg-error/5'
+                        : 'border-base-300 bg-base-100'
                 }`}
               >
                 <div className="flex-shrink-0">
-                  <div className={`p-2 rounded-lg ${getStepStatusColor(step.status)}`}>
+                  <div
+                    className={`p-2 rounded-lg ${getStepStatusColor(step.status)}`}
+                  >
                     {getStepIcon(step)}
                   </div>
                 </div>
-                
+
                 <div className="flex-1">
                   <div className="flex items-center space-x-2">
                     <span className="font-medium">{step.description}</span>
                     {getStepStatusIcon(step.status)}
                   </div>
                   <div className="text-xs text-base-content/60 mt-1">
-                    Model: {step.model} • Step {index + 1} of {currentResult.taskPlan.steps.length}
+                    Model: {step.model} • Step {index + 1} of{' '}
+                    {currentResult.taskPlan.steps.length}
                   </div>
                 </div>
               </div>
@@ -408,7 +481,7 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
           </div>
 
           <div className="mt-4 text-sm text-base-content/70">
-            Estimated time: {currentResult.taskPlan.estimatedTime}s • 
+            Estimated time: {currentResult.taskPlan.estimatedTime}s •
             Complexity: {currentResult.taskPlan.complexity}
           </div>
         </div>
@@ -423,7 +496,7 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
               AI Agent Conversation
             </h3>
           </div>
-          
+
           <div className="p-4 max-h-96 overflow-y-auto space-y-3">
             {conversationHistory.map((turn) => (
               <div
@@ -432,26 +505,39 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
                   turn.type.startsWith('user') ? 'justify-end' : 'justify-start'
                 }`}
               >
-                <div className={`flex space-x-3 max-w-[80%] ${
-                  turn.type.startsWith('user') ? 'flex-row-reverse space-x-reverse' : ''
-                }`}>
+                <div
+                  className={`flex space-x-3 max-w-[80%] ${
+                    turn.type.startsWith('user')
+                      ? 'flex-row-reverse space-x-reverse'
+                      : ''
+                  }`}
+                >
                   <div className="flex-shrink-0">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                      turn.type.startsWith('user') ? 'bg-primary' : 'bg-secondary'
-                    }`}>
-                      {turn.type.startsWith('user') ? 
-                        <UserIcon className="w-4 h-4 text-primary-content" /> :
+                    <div
+                      className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                        turn.type.startsWith('user')
+                          ? 'bg-primary'
+                          : 'bg-secondary'
+                      }`}
+                    >
+                      {turn.type.startsWith('user') ? (
+                        <UserIcon className="w-4 h-4 text-primary-content" />
+                      ) : (
                         <CpuChipIcon className="w-4 h-4 text-secondary-content" />
-                      }
+                      )}
                     </div>
                   </div>
-                  
-                  <div className={`p-3 rounded-lg ${
-                    turn.type.startsWith('user') ? 
-                      'bg-primary text-primary-content' : 
-                      'bg-base-200 text-base-content'
-                  }`}>
-                    <div className="text-sm whitespace-pre-wrap">{turn.content}</div>
+
+                  <div
+                    className={`p-3 rounded-lg ${
+                      turn.type.startsWith('user')
+                        ? 'bg-primary text-primary-content'
+                        : 'bg-base-200 text-base-content'
+                    }`}
+                  >
+                    <div className="text-sm whitespace-pre-wrap">
+                      {turn.content}
+                    </div>
                     <div className="text-xs opacity-70 mt-1">
                       {turn.timestamp.toLocaleTimeString()}
                     </div>
@@ -472,7 +558,9 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
                   onChange={(e) => setFeedbackInput(e.target.value)}
                   placeholder="Provide feedback or ask for modifications..."
                   className="input input-bordered flex-1"
-                  onKeyPress={(e) => e.key === 'Enter' && handleFeedbackSubmit()}
+                  onKeyPress={(e) =>
+                    e.key === 'Enter' && handleFeedbackSubmit()
+                  }
                 />
                 <button
                   onClick={handleFeedbackSubmit}
@@ -497,7 +585,8 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
             <div>
               <div className="font-medium">Text Content</div>
               <div className="text-base-content/70">
-                {currentResult.generatedContent.textContent?.length || 0} sections
+                {currentResult.generatedContent.textContent?.length || 0}{' '}
+                sections
               </div>
             </div>
             <div>
@@ -509,7 +598,9 @@ const AIDevAgent: React.FC<AIDevAgentProps> = ({ apiKey, onResult }) => {
             <div>
               <div className="font-medium">Interactive App</div>
               <div className="text-base-content/70">
-                {currentResult.generatedContent.htmlContent ? 'Generated' : 'None'}
+                {currentResult.generatedContent.htmlContent
+                  ? 'Generated'
+                  : 'None'}
               </div>
             </div>
             <div>

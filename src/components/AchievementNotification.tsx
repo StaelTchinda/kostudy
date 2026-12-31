@@ -30,7 +30,9 @@ function Badge({
   };
 
   return (
-    <div className={`relative w-14 h-14 rounded-full bg-gradient-to-br ${tierColors[tier]} shadow-duolingo ring-4 ${ringColors[tier]} flex items-center justify-center`}>
+    <div
+      className={`relative w-14 h-14 rounded-full bg-gradient-to-br ${tierColors[tier]} shadow-duolingo ring-4 ${ringColors[tier]} flex items-center justify-center`}
+    >
       <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-white/30 backdrop-blur-sm border border-white/40" />
       <div className="absolute inset-0 rounded-full bg-white/10 animate-pulse-slow" />
       <span className="text-xl select-none">{icon}</span>
@@ -53,8 +55,11 @@ function PathSegment() {
   );
 }
 
-export default function AchievementNotification({ onNotificationClose }: AchievementNotificationProps) {
-  const { newlyUnlockedAchievement, clearNewlyUnlockedAchievement } = useAchievements();
+export default function AchievementNotification({
+  onNotificationClose,
+}: AchievementNotificationProps) {
+  const { newlyUnlockedAchievement, clearNewlyUnlockedAchievement } =
+    useAchievements();
   const { t } = useLanguage();
   const [isVisible, setIsVisible] = React.useState(false);
 
@@ -69,7 +74,11 @@ export default function AchievementNotification({ onNotificationClose }: Achieve
 
       return () => clearTimeout(timer);
     }
-  }, [newlyUnlockedAchievement, clearNewlyUnlockedAchievement, onNotificationClose]);
+  }, [
+    newlyUnlockedAchievement,
+    clearNewlyUnlockedAchievement,
+    onNotificationClose,
+  ]);
 
   if (!isVisible || !newlyUnlockedAchievement) return null;
 
@@ -95,15 +104,23 @@ export default function AchievementNotification({ onNotificationClose }: Achieve
 
           <div className="ml-3 flex-1">
             <p className="text-sm font-extrabold text-white flex items-center">
-              <CheckCircleIcon className="w-4 h-4 mr-1 text-white/90" /> {t('achievementsScreen.unlocked')}
+              <CheckCircleIcon className="w-4 h-4 mr-1 text-white/90" />{' '}
+              {t('achievementsScreen.unlocked')}
             </p>
-            <p className="text-base font-black text-white mt-0.5">{t(newlyUnlockedAchievement.title)}</p>
-            <p className="text-xs text-white/85 mt-1">{t(newlyUnlockedAchievement.description)}</p>
+            <p className="text-base font-black text-white mt-0.5">
+              {t(newlyUnlockedAchievement.title)}
+            </p>
+            <p className="text-xs text-white/85 mt-1">
+              {t(newlyUnlockedAchievement.description)}
+            </p>
             <div className="mt-2 flex items-center gap-2">
               <span className="text-xs bg-white/20 text-white px-2 py-1 rounded-full border border-white/20">
-                +{newlyUnlockedAchievement.reward.points} {t('achievementsScreen.points')}
+                +{newlyUnlockedAchievement.reward.points}{' '}
+                {t('achievementsScreen.points')}
               </span>
-              <span className="text-[10px] uppercase tracking-wider text-white/80 border border-white/20 rounded-full px-2 py-0.5">{tier}</span>
+              <span className="text-[10px] uppercase tracking-wider text-white/80 border border-white/20 rounded-full px-2 py-0.5">
+                {tier}
+              </span>
             </div>
           </div>
 
@@ -117,7 +134,11 @@ export default function AchievementNotification({ onNotificationClose }: Achieve
             aria-label="Close"
           >
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+              <path
+                fillRule="evenodd"
+                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                clipRule="evenodd"
+              />
             </svg>
           </button>
         </div>
@@ -127,8 +148,12 @@ export default function AchievementNotification({ onNotificationClose }: Achieve
 
         {/* Actions */}
         <div className="mt-3 flex items-center justify-end gap-2">
-          <Link to="/achievements" className="inline-flex items-center text-xs font-bold text-white/95 hover:text-white">
-            {t('dashboard.achievements')} <ChevronRightIcon className="w-4 h-4 ml-0.5" />
+          <Link
+            to="/achievements"
+            className="inline-flex items-center text-xs font-bold text-white/95 hover:text-white"
+          >
+            {t('dashboard.achievements')}{' '}
+            <ChevronRightIcon className="w-4 h-4 ml-0.5" />
           </Link>
         </div>
 

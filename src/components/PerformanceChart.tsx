@@ -13,17 +13,25 @@ interface PerformanceChartProps {
   performanceData: CategoryPerformance[];
 }
 
-export default function PerformanceChart({ performanceData }: PerformanceChartProps) {
+export default function PerformanceChart({
+  performanceData,
+}: PerformanceChartProps) {
   const { t } = useLanguage();
 
   return (
     <div className="bg-base-100 rounded-2xl p-6 mx-4 shadow-lg border-2 border-b-4 border-base-300">
-      <h2 className="mb-5 text-lg font-bold text-base-content">Question practice by topic</h2>
+      <h2 className="mb-5 text-lg font-bold text-base-content">
+        Question practice by topic
+      </h2>
       <div className="flex gap-4 mb-4 flex-wrap">
         {performanceData.map((category) => (
           <div key={category.name} className="flex items-center">
-            <div className={`w-3 h-3 rounded-full ${category.color.bar} mr-2`} />
-            <span className="text-sm font-medium text-base-content">{category.name}</span>
+            <div
+              className={`w-3 h-3 rounded-full ${category.color.bar} mr-2`}
+            />
+            <span className="text-sm font-medium text-base-content">
+              {category.name}
+            </span>
           </div>
         ))}
       </div>
@@ -32,10 +40,15 @@ export default function PerformanceChart({ performanceData }: PerformanceChartPr
           const percentage = (category.completed / category.total) * 100;
           const accuracy = category.accuracy;
           return (
-            <div key={category.name} className="transition-transform duration-200 hover:scale-[1.02]">
+            <div
+              key={category.name}
+              className="transition-transform duration-200 hover:scale-[1.02]"
+            >
               <div className="flex justify-between mb-2 items-center">
                 <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 ${category.color.bg}/10 rounded-lg flex items-center justify-center`}>
+                  <div
+                    className={`w-10 h-10 ${category.color.bg}/10 rounded-lg flex items-center justify-center`}
+                  >
                     <span className="text-xl leading-none select-none">
                       {getCategoryEmoji(category.name)}
                     </span>
@@ -62,8 +75,12 @@ export default function PerformanceChart({ performanceData }: PerformanceChartPr
                 />
               </div>
               <div className="flex justify-end mt-1.5">
-                <span className={`text-xs font-bold ${getAccuracyColor(accuracy)}`}>
-                  {t('achievementsScreen.accuracy', { accuracy: Math.round(accuracy) })}
+                <span
+                  className={`text-xs font-bold ${getAccuracyColor(accuracy)}`}
+                >
+                  {t('achievementsScreen.accuracy', {
+                    accuracy: Math.round(accuracy),
+                  })}
                 </span>
               </div>
             </div>

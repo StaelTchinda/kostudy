@@ -8,7 +8,12 @@ interface Props {
   showResult: boolean;
 }
 
-const TrueFalseDisplay: React.FC<Props> = ({ question, selectedAnswer, onAnswerSelect, showResult }) => {
+const TrueFalseDisplay: React.FC<Props> = ({
+  question,
+  selectedAnswer,
+  onAnswerSelect,
+  showResult,
+}) => {
   const options = [
     { label: 'True', value: 'true' },
     { label: 'False', value: 'false' },
@@ -16,7 +21,13 @@ const TrueFalseDisplay: React.FC<Props> = ({ question, selectedAnswer, onAnswerS
 
   return (
     <div className="space-y-3">
-      {question.imageUrl && <img src={question.imageUrl} alt="Question" className="w-full h-auto object-cover rounded-lg mb-4" />}
+      {question.imageUrl && (
+        <img
+          src={question.imageUrl}
+          alt="Question"
+          className="w-full h-auto object-cover rounded-lg mb-4"
+        />
+      )}
       {options.map(({ label, value }) => {
         const isSelected = selectedAnswer === value;
         const isCorrect = String(question.correctAnswer) === value;
@@ -51,7 +62,12 @@ const TrueFalseDisplay: React.FC<Props> = ({ question, selectedAnswer, onAnswerS
                   stroke="currentColor"
                   viewBox="0 0 24 24"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M5 13l4 4L19 7"
+                  />
                 </svg>
               )}
               {showResult && isSelected && !isCorrect && (
@@ -61,7 +77,12 @@ const TrueFalseDisplay: React.FC<Props> = ({ question, selectedAnswer, onAnswerS
                   stroke="currentColor"
                   viewBox="0 0 24 24"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               )}
               <span>{label}</span>

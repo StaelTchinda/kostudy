@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 
 const query = '(prefers-reduced-motion: reduce)';
-const readPreference = () => typeof window !== 'undefined' && window.matchMedia(query).matches;
+const readPreference = () =>
+  typeof window !== 'undefined' && window.matchMedia(query).matches;
 
 export default function usePrefersReducedMotion() {
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(readPreference);
+  const [prefersReducedMotion, setPrefersReducedMotion] =
+    useState(readPreference);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(query);

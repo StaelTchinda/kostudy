@@ -10,7 +10,6 @@ That’s why I built **KoStudy**. It’s an AI-first, feature-rich, open-source 
 
 This is my attempt to reimagine what a learning app should be in the age of AI. It’s a glimpse into the future of AI-powered education—and I hope you find it useful.
 
-
 ## Live Demo
 
 - Watch on YouTube: https://youtu.be/VsXnGYEopW0?si=qPlHpDq75T32G-RJ
@@ -18,10 +17,10 @@ This is my attempt to reimagine what a learning app should be in the age of AI. 
 
 https://github.com/user-attachments/assets/6f3066c1-657b-4e5f-b002-2f2f06004002
 
-
 ## Features
 
 ### AI-Powered Features
+
 - **AI Question Generation**:  
   Dynamically generate challenging questions on any topic using the Google Gemini API. Enhance the question creation process by incorporating various types of context such as YouTube videos, other video sources, PDFs, or audio files. This allows the system to pull content and generate contextually relevant questions, thereby enriching the learning experience.
 - **AI Chat Assistant**:  
@@ -34,34 +33,37 @@ https://github.com/user-attachments/assets/6f3066c1-657b-4e5f-b002-2f2f06004002
   Transform learning into an adventure! The SagaLearn mode generates interactive, choose-your-own-adventure style games. Players freely explore narratives where the storyline evolves dynamically based on choices and performance, making quiz sessions both fun and immersive.
 
 ### Core Quiz Features
-- **Multiple Question Types**:  
+
+- **Multiple Question Types**:
   - **Multiple Choice**: Supports both single-select and multi-select questions.
   - **True / False**: Standard true/false questions.
   - **Fill-in-the-Blank**: Designed to test recall by letting users input their answers.
   - **Image Options & Question Images**: Enhance questions with visual aids.
-- **Custom Questions & Categories**:  
+- **Custom Questions & Categories**:
   - Easily add, edit, and delete questions through an intuitive interface.
   - Import questions from JSON or CSV files.
   - Create and customize categories with assigned emojis.
-- **Dynamic Theming**:  
+- **Dynamic Theming**:
   - Switch between light and dark themes.
   - Customize primary colors and other theme elements via configuration.
-- **Localization & International Support**:  
+- **Localization & International Support**:
   - Supports a wide range of languages including English, French, Spanish, Arabic, German, Hindi, Portuguese, Chinese, Russian, Japanese, Korean, Italian, Dutch, Polish, Turkish, Czech, and more.
-- **Data Import/Export**:  
+- **Data Import/Export**:
   - Backup and restore your questions, progress, and settings seamlessly.
-- **Responsive Design**:  
+- **Responsive Design**:
   - Optimized for devices ranging from mobile phones to desktops.
-- **PWA Support**:  
+- **PWA Support**:
   - Installable as a Progressive Web App for offline use and a native-like experience.
 
 ### Interactive Learning Modes
+
 - **SagaLearn Adventure Mode**:  
   Generates an interactive, narrative-based quiz adventure that feels like a choose-your-own-adventure game. Explore a dynamic story where your choices influence the storyline, making learning a playful and immersive journey.
 - **Performance & Achievement System**:  
   Earn points, unlock badges, and receive achievement notifications as you progress. Review mistakes and achievements for continuous improvement.
 
 ### Developer & Customization Features
+
 - **Easy Configuration & Theming**:  
   All aspects of the app can be customized via a central configuration file (<code>src/config.ts</code>), including themes, features, and AI functionalities.
 - **Robust Routing & Modular Components**:  
@@ -74,6 +76,7 @@ https://github.com/user-attachments/assets/6f3066c1-657b-4e5f-b002-2f2f06004002
   Contributions are welcomed. Issues and pull requests help drive continuous improvement of the app.
 
 ## Use Cases
+
 - Personal learning companion: feed your own materials (notes, PDFs, videos, links) and learn interactively with quizzes, explanations, chat, and voice.
 - Family and kids: set up profiles for family members or children with age-appropriate content and track progress.
 - Classroom and cohorts: teachers can prepare question banks, categories, and share via import/export for students to practice.
@@ -83,6 +86,7 @@ https://github.com/user-attachments/assets/6f3066c1-657b-4e5f-b002-2f2f06004002
 ## Supported Languages
 
 The application provides extensive localization support for a multitude of languages including, but not limited to:
+
 - English
 - French
 - Spanish
@@ -101,18 +105,15 @@ The application provides extensive localization support for a multitude of langu
 - Czech
 - And many more
 
-
-
 <!-- Example content note: default seed uses YouTube questions -->
+
 > Note: This repository ships with an example seed question bank focused on YouTube growth strategy, sourced from concepts in [docs/youtube-knowledge.md](docs/youtube-knowledge.md:1). You can replace or extend this seed with your own topics by editing [src/data/youtubeQuestions.ts](src/data/youtubeQuestions.ts:1). The app composes its flat question list from this module via [src/data/questions.ts](src/data/questions.ts:1), using the schema defined in [src/types/question.ts](src/types/question.ts:1).
 
 ## Backstory
 
 Somehow I find myself always back to learning apps—I guess every dev does, lol. Back in 2021, after learning just the basics of programming, I was eager to use this new skill to help myself and my close ones. It began with learning English. I created [WordTrainer](https://github.com/youssef-imlyhen/WordTrainer) — a simple web app to practice the most‑used words and phrases in a language. Later, I dug deeper into the science of learning and language acquisition. Based on those principles, I built [LanTrainer](https://github.com/youssef-imlyhen/LanTrainer) — a React app that uses movies to help learn languages through multi‑subtitle viewing, saving quotes, and quizzing.
 
-After that, I joined an ed‑tech startup working with AI and robotics to teach languages. Three years later, I found myself returning to this field with Kostudy. About a year ago, a family member asked me to help build a religious learning app, and myself though of creating something to help younger siblings and relatives learn languages, and other subjects, and around the same time, I was working on [autonolab.com](https://autonolab.com) — an AI YouTube growth platform, and though of adding it to help creators learn about Youtube Growth. It felt natural to bring these threads together: Kostudy as an open‑source learning platform for the age of AI, flexible enough for family learning and extensible.  The goal is a thoughtful, modern tool that anyone can use or build on.
-
-
+After that, I joined an ed‑tech startup working with AI and robotics to teach languages. Three years later, I found myself returning to this field with Kostudy. About a year ago, a family member asked me to help build a religious learning app, and myself though of creating something to help younger siblings and relatives learn languages, and other subjects, and around the same time, I was working on [autonolab.com](https://autonolab.com) — an AI YouTube growth platform, and though of adding it to help creators learn about Youtube Growth. It felt natural to bring these threads together: Kostudy as an open‑source learning platform for the age of AI, flexible enough for family learning and extensible. The goal is a thoughtful, modern tool that anyone can use or build on.
 
 ## Getting Started
 
@@ -136,6 +137,7 @@ After that, I joined an ed‑tech startup working with AI and robotics to teach 
    ```bash
    npm run dev
    ```
+
 The application will be available at <code>http://localhost:5173</code>.
 
 ## Customization
@@ -143,6 +145,7 @@ The application will be available at <code>http://localhost:5173</code>.
 ### Adding Questions
 
 You can add questions in three ways:
+
 1. **Manually**:  
    Navigate to the "Question Bank" and click "Add New".
 2. **Importing**:  
@@ -154,6 +157,7 @@ You can add questions in three ways:
 #### Question Schema
 
 Questions follow this structure (as defined in <code>src/types/question.ts</code>):
+
 ```typescript
 export type Question = {
   id: string;
@@ -169,6 +173,7 @@ export type Question = {
 ```
 
 **Example `multiple-choice` question:**
+
 ```json
 {
   "id": "mc1",
@@ -183,6 +188,7 @@ export type Question = {
 ```
 
 **Example `true-false` question:**
+
 ```json
 {
   "id": "tf1",
@@ -199,23 +205,28 @@ export type Question = {
 
 This project includes a production-ready seed bank focused on YouTube growth. To add your initial questions (replace the YouTube seed with your own domain):
 
-1) Decide your categories
+1. Decide your categories
+
 - Keep or change the 10-category system in <code>[src/data/questions.ts](src/data/questions.ts:9)</code> (categoryEmojis object).
 - Categories are free-form strings; ensure consistent spelling.
 
-2) Author your questions
+2. Author your questions
+
 - Edit <code>[src/data/youtubeQuestions.ts](src/data/youtubeQuestions.ts:1)</code> and replace the exported array with your own questions that follow the schema from <code>[src/types/question.ts](src/types/question.ts:1)</code>.
 - Supported types: 'multiple-choice' (options + correctAnswer as string or string[]), 'true-false' (correctAnswer boolean), 'fill-in-the-blank' (correctAnswer string).
 - Provide rich explanations for learning value and set difficulty: 'easy' | 'medium' | 'hard'.
 
-3) Map category emojis (optional but recommended)
+3. Map category emojis (optional but recommended)
+
 - Update or extend <code>[categoryEmojis](src/data/questions.ts:9)</code> to add emojis for your categories.
 - A smart fallback in <code>[getCategoryEmoji](src/data/questions.ts:96)</code> will attempt to infer an emoji from words if no direct mapping exists.
 
-4) Verify retrieval helpers
+4. Verify retrieval helpers
+
 - The app uses helpers in <code>[src/data/questions.ts](src/data/questions.ts:133)</code> to list categories, filter by category, and randomize questions. No changes typically required.
 
-5) Import alternatives
+5. Import alternatives
+
 - Instead of coding by hand, you can import JSON/CSV from the Question Bank UI. See “Importing” above. Files should serialize using the same fields shown in the Question Schema section.
 
 Note: The default example seed uses YouTube strategy questions derived from <code>[docs/youtube-knowledge.md](docs/youtube-knowledge.md:1)</code>. Replace this with your own subject matter as needed.
@@ -223,6 +234,7 @@ Note: The default example seed uses YouTube strategy questions derived from <cod
 ### Theme and Customization
 
 Customize the application’s appearance and behavior by editing the <code>src/config.ts</code> file:
+
 - **appName**: The name of your application.
 - **theme**: Default theme (either 'light' or 'dark').
 - **primaryColor**: The primary color used throughout the app.
@@ -274,10 +286,14 @@ The currently active preview branch must receive the unified workflow before fut
 To build and validate the main site locally, set `PAGES_BASE_PATH=/kostudy/ VITE_ENABLE_AI=false npm run build:pages`. For a preview, set `PAGES_BASE_PATH=/kostudy/preview/<name>/ VITE_ENABLE_AI=false npm run build:pages`. Vite's preview server does not emulate GitHub Pages' repository subpath.
 
 Build and preview locally
+
 - Install: `npm install`
 - Dev: `npm run dev`
+
 ## Disclaimer
+
 Kostudy is under active development. Expect rapid iteration as we improve code quality and project structure. We plan to:
+
 - Refactor and modularize core components for clarity and maintainability
 - Tighten TypeScript types, lint rules, and adopt stricter CI checks
 - Add comprehensive tests (unit, integration, and end-to-end) to ensure reliability
@@ -285,10 +301,12 @@ Kostudy is under active development. Expect rapid iteration as we improve code q
 - Preview production build locally: `npm run preview`
 
 Notes
+
 - If you enable AI features, configure credentials as needed via your own mechanism (see [src/config.ts](src/config.ts:68)). This template does not ship sensitive keys.
 - If a CI system running Tailwind cannot import TS from [tailwind.config.js](tailwind.config.js:1), mirror `primaryColor` in a small JS module or inline the hex value.
 
 ## Roadmap
+
 - Add more AI providers, including support for local AI models (e.g., llama.cpp, Ollama, LM Studio).
 - Improve the design: refine visual hierarchy, spacing, and component styling; ship polished light/dark themes.
 - Improve the prompts: strengthen system and user prompts for higher-quality generations and explanations; add an evaluation harness for prompt iterations.
@@ -314,11 +332,13 @@ Notes
 - [Vite PWA](https://vite-pwa-org.netlify.app/)
 
 ## Need help setting it up?
+
 If you’re not technical and want to use KoStudy but need help getting it running, don’t hesitate to reach out. I’ll do my best to help you set it up for free.
 
 ## Contributing
 
 Contributions are welcome! To contribute:
+
 1. Fork the repository.
 2. Create your feature branch (`git checkout -b feature/AmazingFeature`).
 3. Commit your changes (`git commit -m 'Add some AmazingFeature'`).
@@ -344,4 +364,3 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 ![frame_008_80 42s](https://github.com/user-attachments/assets/bee9a784-07e1-480d-a94c-fb50c5d9acb1)
 ![frame_006_64 34s](https://github.com/user-attachments/assets/7c4a4d31-d6e6-4290-bfec-82ff535540a0)
 ![frame_005_15 23s](https://github.com/user-attachments/assets/be63b0ed-1bc5-4c35-a3ab-768044c84823)
-

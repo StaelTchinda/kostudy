@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { OrchestrationResult } from '../services/aiOrchestrator';
-import { 
+import {
   DocumentTextIcon,
   PhotoIcon,
   CodeBracketIcon,
@@ -14,7 +14,7 @@ import {
   SparklesIcon,
   CpuChipIcon,
   ClockIcon,
-  CheckCircleIcon
+  CheckCircleIcon,
 } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
 
@@ -25,28 +25,31 @@ interface AIResultsViewerProps {
   onShare?: () => void;
 }
 
-const AIResultsViewer: React.FC<AIResultsViewerProps> = ({ 
-  result, 
-  onFeedback, 
-  onSave, 
-  onShare 
+const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
+  result,
+  onFeedback,
+  onSave,
+  onShare,
 }) => {
-  const [activeTab, setActiveTab] = useState<'content' | 'images' | 'app' | 'metadata'>('content');
+  const [activeTab, setActiveTab] = useState<
+    'content' | 'images' | 'app' | 'metadata'
+  >('content');
   const [isLiked, setIsLiked] = useState(false);
   const [feedbackText, setFeedbackText] = useState('');
   const [showFeedback, setShowFeedback] = useState(false);
   const [imageZoom, setImageZoom] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  
+
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const { generatedContent, taskPlan, conversationHistory } = result;
   const metadata = generatedContent.metadata;
 
   // Filter content based on search
-  const filteredTextContent = generatedContent.textContent?.filter(section =>
-    section.toLowerCase().includes(searchTerm.toLowerCase())
-  ) || [];
+  const filteredTextContent =
+    generatedContent.textContent?.filter((section) =>
+      section.toLowerCase().includes(searchTerm.toLowerCase()),
+    ) || [];
 
   const handleCopyToClipboard = async (text: string) => {
     try {
@@ -59,7 +62,7 @@ const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
 
   const handleDownloadContent = () => {
     const content = generatedContent.textContent?.join('\n\n---\n\n') || '';
-    
+
     const blob = new Blob([content], { type: 'text/markdown' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -73,8 +76,10 @@ const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
 
   const handleDownloadApp = () => {
     if (!generatedContent.htmlContent) return;
-    
-    const blob = new Blob([generatedContent.htmlContent], { type: 'text/html' });
+
+    const blob = new Blob([generatedContent.htmlContent], {
+      type: 'text/html',
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -141,26 +146,33 @@ const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
               </p>
             </div>
           </div>
-          
+
           <div className="flex items-center space-x-2">
             <button
               onClick={() => setIsLiked(!isLiked)}
               className={`btn btn-circle btn-sm ${isLiked ? 'btn-error' : 'btn-ghost'}`}
             >
-              {isLiked ? 
-                <HeartSolidIcon className="w-4 h-4" /> : 
+              {isLiked ? (
+                <HeartSolidIcon className="w-4 h-4" />
+              ) : (
                 <HeartIcon className="w-4 h-4" />
-              }
+              )}
             </button>
-            
+
             {onShare && (
-              <button onClick={onShare} className="btn btn-circle btn-sm btn-ghost">
+              <button
+                onClick={onShare}
+                className="btn btn-circle btn-sm btn-ghost"
+              >
                 <ShareIcon className="w-4 h-4" />
               </button>
             )}
-            
+
             {onSave && (
-              <button onClick={onSave} className="btn btn-circle btn-sm btn-ghost">
+              <button
+                onClick={onSave}
+                className="btn btn-circle btn-sm btn-ghost"
+              >
                 <ArrowDownTrayIcon className="w-4 h-4" />
               </button>
             )}
@@ -178,7 +190,7 @@ const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
               {formatDuration(metadata?.generationTime || 0)}
             </div>
           </div>
-          
+
           <div className="bg-white/5 rounded-lg p-3">
             <div className="flex items-center space-x-2">
               <CpuChipIcon className="w-4 h-4 text-green-400" />
@@ -188,7 +200,7 @@ const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
               {metadata?.modelsUsed?.length || 0}
             </div>
           </div>
-          
+
           <div className="bg-white/5 rounded-lg p-3">
             <div className="flex items-center space-x-2">
               <ChatBubbleLeftRightIcon className="w-4 h-4 text-purple-400" />
@@ -198,7 +210,7 @@ const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
               {conversationHistory.length}
             </div>
           </div>
-          
+
           <div className="bg-white/5 rounded-lg p-3">
             <div className="flex items-center space-x-2">
               <CheckCircleIcon className="w-4 h-4 text-success" />
@@ -217,7 +229,7 @@ const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
           { key: 'content', label: 'Text Content', icon: DocumentTextIcon },
           { key: 'images', label: 'Images', icon: PhotoIcon },
           { key: 'app', label: 'Interactive App', icon: CodeBracketIcon },
-          { key: 'metadata', label: 'Details', icon: EyeIcon }
+          { key: 'metadata', label: 'Details', icon: EyeIcon },
         ].map(({ key, label, icon: Icon }) => (
           <button
             key={key}
@@ -291,11 +303,11 @@ const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
                         <ClipboardDocumentIcon className="w-4 h-4" />
                       </button>
                     </div>
-                    
+
                     <div className="prose prose-sm max-w-none">
                       <div className="whitespace-pre-wrap">{section}</div>
                     </div>
-                    
+
                     {metadata && (
                       <div className="mt-4 text-xs text-base-content/60">
                         Generated with AI • {new Date().toLocaleString()}
@@ -311,7 +323,8 @@ const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
         {/* Images Tab */}
         {activeTab === 'images' && (
           <div className="space-y-6">
-            {!generatedContent.images || generatedContent.images.length === 0 ? (
+            {!generatedContent.images ||
+            generatedContent.images.length === 0 ? (
               <div className="text-center py-12 text-base-content/60">
                 <PhotoIcon className="w-12 h-12 mx-auto mb-4 opacity-50" />
                 <p>No images generated</p>
@@ -326,7 +339,10 @@ const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {generatedContent.images.map((imageUrl, index) => (
-                    <div key={index} className="bg-base-200 rounded-lg overflow-hidden">
+                    <div
+                      key={index}
+                      className="bg-base-200 rounded-lg overflow-hidden"
+                    >
                       <div className="relative group">
                         <img
                           src={imageUrl}
@@ -343,7 +359,7 @@ const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
                           </button>
                         </div>
                       </div>
-                      
+
                       <div className="p-4">
                         <div className="flex justify-between items-center">
                           <span className="text-xs text-base-content/60">
@@ -377,7 +393,9 @@ const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
             ) : (
               <>
                 <div className="flex justify-between items-center">
-                  <h3 className="text-lg font-semibold">Interactive Application</h3>
+                  <h3 className="text-lg font-semibold">
+                    Interactive Application
+                  </h3>
                   <button
                     onClick={handleDownloadApp}
                     className="btn btn-sm btn-outline"
@@ -395,9 +413,11 @@ const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
                         <div className="w-3 h-3 bg-yellow-400 rounded-full"></div>
                         <div className="w-3 h-3 bg-green-400 rounded-full"></div>
                       </div>
-                      <span className="text-sm text-base-content/70">AI Generated App</span>
+                      <span className="text-sm text-base-content/70">
+                        AI Generated App
+                      </span>
                     </div>
-                    
+
                     <iframe
                       ref={iframeRef}
                       srcDoc={generatedContent.htmlContent}
@@ -416,17 +436,30 @@ const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
         {activeTab === 'metadata' && (
           <div className="space-y-6">
             <h3 className="text-lg font-semibold">Generation Details</h3>
-            
+
             <div className="grid gap-6">
               {/* Task Plan */}
               {taskPlan && (
                 <div className="bg-base-200 rounded-lg p-4">
                   <h4 className="font-semibold mb-3">Task Execution Plan</h4>
                   <div className="space-y-2">
-                    <p><strong>Description:</strong> {taskPlan.description}</p>
-                    <p><strong>Complexity:</strong> {taskPlan.complexity}</p>
-                    <p><strong>Estimated Time:</strong> {taskPlan.estimatedTime}s</p>
-                    <p><strong>Steps Completed:</strong> {taskPlan.steps.filter(s => s.status === 'completed').length}/{taskPlan.steps.length}</p>
+                    <p>
+                      <strong>Description:</strong> {taskPlan.description}
+                    </p>
+                    <p>
+                      <strong>Complexity:</strong> {taskPlan.complexity}
+                    </p>
+                    <p>
+                      <strong>Estimated Time:</strong> {taskPlan.estimatedTime}s
+                    </p>
+                    <p>
+                      <strong>Steps Completed:</strong>{' '}
+                      {
+                        taskPlan.steps.filter((s) => s.status === 'completed')
+                          .length
+                      }
+                      /{taskPlan.steps.length}
+                    </p>
                   </div>
                 </div>
               )}
@@ -437,9 +470,14 @@ const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
                   <h4 className="font-semibold mb-3">AI Models Used</h4>
                   <div className="space-y-2">
                     {metadata.modelsUsed.map((model: string, index: number) => (
-                      <div key={index} className="flex justify-between items-center">
+                      <div
+                        key={index}
+                        className="flex justify-between items-center"
+                      >
                         <span>{model}</span>
-                        <span className="badge badge-primary badge-sm">AI Model</span>
+                        <span className="badge badge-primary badge-sm">
+                          AI Model
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -452,20 +490,36 @@ const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
                   <h4 className="font-semibold mb-3">Performance Metrics</h4>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <span className="text-sm text-base-content/70">Generation Time</span>
-                      <div className="font-bold">{formatDuration(metadata.generationTime || 0)}</div>
+                      <span className="text-sm text-base-content/70">
+                        Generation Time
+                      </span>
+                      <div className="font-bold">
+                        {formatDuration(metadata.generationTime || 0)}
+                      </div>
                     </div>
                     <div>
-                      <span className="text-sm text-base-content/70">Quality Score</span>
-                      <div className="font-bold">{metadata.qualityScore || 'N/A'}</div>
+                      <span className="text-sm text-base-content/70">
+                        Quality Score
+                      </span>
+                      <div className="font-bold">
+                        {metadata.qualityScore || 'N/A'}
+                      </div>
                     </div>
                     <div>
-                      <span className="text-sm text-base-content/70">Token Usage</span>
-                      <div className="font-bold">{metadata.tokenUsage || 'N/A'}</div>
+                      <span className="text-sm text-base-content/70">
+                        Token Usage
+                      </span>
+                      <div className="font-bold">
+                        {metadata.tokenUsage || 'N/A'}
+                      </div>
                     </div>
                     <div>
-                      <span className="text-sm text-base-content/70">Cost Estimate</span>
-                      <div className="font-bold">${metadata.costEstimate || 'N/A'}</div>
+                      <span className="text-sm text-base-content/70">
+                        Cost Estimate
+                      </span>
+                      <div className="font-bold">
+                        ${metadata.costEstimate || 'N/A'}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -485,9 +539,10 @@ const AIResultsViewer: React.FC<AIResultsViewerProps> = ({
             <ChatBubbleLeftRightIcon className="w-4 h-4 mr-2" />
             Provide Feedback
           </button>
-          
+
           <div className="text-sm text-base-content/60">
-            Generated {new Date(metadata?.timestamp || Date.now()).toLocaleString()}
+            Generated{' '}
+            {new Date(metadata?.timestamp || Date.now()).toLocaleString()}
           </div>
         </div>
 

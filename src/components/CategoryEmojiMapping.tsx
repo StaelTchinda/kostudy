@@ -6,20 +6,24 @@ interface CategoryEmojiMappingProps {
   onCategorySelect?: (category: string) => void;
 }
 
-const CategoryEmojiMapping: React.FC<CategoryEmojiMappingProps> = ({ onCategorySelect }) => {
+const CategoryEmojiMapping: React.FC<CategoryEmojiMappingProps> = ({
+  onCategorySelect,
+}) => {
   const { t } = useLanguage();
   const { emojis } = useCategoryEmojis();
   const [searchTerm, setSearchTerm] = useState('');
 
   // Convert emojis object to array and filter by search term
   const emojiEntries = Object.entries(emojis).filter(([category]) =>
-    category.toLowerCase().includes(searchTerm.toLowerCase())
+    category.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   return (
     <div className="p-4">
-      <h3 className="text-lg font-bold mb-4">{t('categoryEmojiMapping.title')}</h3>
-      
+      <h3 className="text-lg font-bold mb-4">
+        {t('categoryEmojiMapping.title')}
+      </h3>
+
       {/* Search Bar */}
       <div className="mb-4">
         <input
@@ -30,7 +34,7 @@ const CategoryEmojiMapping: React.FC<CategoryEmojiMappingProps> = ({ onCategoryS
           onChange={(e) => setSearchTerm(e.target.value)}
         />
       </div>
-      
+
       {/* Emoji Mapping List */}
       <div className="space-y-2 max-h-60 overflow-y-auto">
         {emojiEntries.length > 0 ? (
@@ -45,7 +49,9 @@ const CategoryEmojiMapping: React.FC<CategoryEmojiMappingProps> = ({ onCategoryS
             </div>
           ))
         ) : (
-          <p className="text-center text-base-content/70">{t('categoryEmojiMapping.noCategoriesFound')}</p>
+          <p className="text-center text-base-content/70">
+            {t('categoryEmojiMapping.noCategoriesFound')}
+          </p>
         )}
       </div>
     </div>

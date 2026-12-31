@@ -13,11 +13,13 @@ export default function Card({
   padding = 'default',
   className = '',
 }: CardProps) {
-  const baseClasses = 'bg-base-100 rounded-2xl shadow-lg transition-all duration-300';
+  const baseClasses =
+    'bg-base-100 rounded-2xl shadow-lg transition-all duration-300';
 
   const variantClasses = {
     default: 'border-2 border-b-4 border-base-300',
-    interactive: 'border-2 border-b-4 border-base-300 hover:border-primary hover:shadow-xl hover:-translate-y-1 cursor-pointer',
+    interactive:
+      'border-2 border-b-4 border-base-300 hover:border-primary hover:shadow-xl hover:-translate-y-1 cursor-pointer',
   };
 
   const paddingClasses = {

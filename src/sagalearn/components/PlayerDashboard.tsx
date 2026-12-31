@@ -26,7 +26,12 @@ const dashboardTabs = [
   { label: 'Journal', icon: JournalIcon },
 ] as const;
 
-export const PlayerDashboard: React.FC<PlayerDashboardProps> = ({ isOpen, onClose, worldState, stats }) => {
+export const PlayerDashboard: React.FC<PlayerDashboardProps> = ({
+  isOpen,
+  onClose,
+  worldState,
+  stats,
+}) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const { characterDescription, inventory, journal } = worldState;
 
@@ -39,7 +44,10 @@ export const PlayerDashboard: React.FC<PlayerDashboardProps> = ({ isOpen, onClos
           className="flex max-h-[90vh] w-full max-w-lg flex-col rounded-xl border border-gray-700 bg-gray-800 text-white shadow-2xl"
         >
           <div className="flex flex-shrink-0 items-center justify-between border-b border-gray-700 p-4">
-            <DialogTitle id="player-dashboard-title" className="text-2xl font-bold text-white">
+            <DialogTitle
+              id="player-dashboard-title"
+              className="text-2xl font-bold text-white"
+            >
               Dashboard
             </DialogTitle>
             <button
@@ -53,17 +61,30 @@ export const PlayerDashboard: React.FC<PlayerDashboardProps> = ({ isOpen, onClos
             </button>
           </div>
 
-          <TabGroup selectedIndex={selectedIndex} onChange={setSelectedIndex} className="flex min-h-0 flex-1 flex-col">
-            <TabList aria-label="Dashboard sections" className="flex flex-shrink-0 border-b border-gray-700">
+          <TabGroup
+            selectedIndex={selectedIndex}
+            onChange={setSelectedIndex}
+            className="flex min-h-0 flex-1 flex-col"
+          >
+            <TabList
+              aria-label="Dashboard sections"
+              className="flex flex-shrink-0 border-b border-gray-700"
+            >
               {dashboardTabs.map(({ label, icon: Icon }) => (
                 <Tab
                   key={label}
                   type="button"
-                  className={({ selected }) => `flex min-h-12 flex-1 items-center justify-center p-3 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-300 ${
-                    selected ? 'bg-gray-700 text-white' : 'text-gray-400 hover:bg-gray-700/50 hover:text-white'
-                  }`}
+                  className={({ selected }) =>
+                    `flex min-h-12 flex-1 items-center justify-center p-3 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-300 ${
+                      selected
+                        ? 'bg-gray-700 text-white'
+                        : 'text-gray-400 hover:bg-gray-700/50 hover:text-white'
+                    }`
+                  }
                 >
-                  <span aria-hidden="true"><Icon /></span>
+                  <span aria-hidden="true">
+                    <Icon />
+                  </span>
                   <span className="ml-2">{label}</span>
                 </Tab>
               ))}
@@ -73,12 +94,18 @@ export const PlayerDashboard: React.FC<PlayerDashboardProps> = ({ isOpen, onClos
               <TabPanel className="space-y-6 p-6 focus:outline-none">
                 {characterDescription ? (
                   <div>
-                    <h3 className="mb-2 text-lg font-semibold text-teal-300">Who You Are</h3>
-                    <p className="text-gray-300 italic">{characterDescription}</p>
+                    <h3 className="mb-2 text-lg font-semibold text-teal-300">
+                      Who You Are
+                    </h3>
+                    <p className="text-gray-300 italic">
+                      {characterDescription}
+                    </p>
                   </div>
                 ) : null}
                 <div>
-                  <h3 className="mb-3 text-lg font-semibold text-teal-300">Your Stats</h3>
+                  <h3 className="mb-3 text-lg font-semibold text-teal-300">
+                    Your Stats
+                  </h3>
                   <div className="relative p-0">
                     <StatsDisplay stats={stats} isModalVersion />
                   </div>
@@ -86,27 +113,40 @@ export const PlayerDashboard: React.FC<PlayerDashboardProps> = ({ isOpen, onClos
               </TabPanel>
 
               <TabPanel className="p-6 focus:outline-none">
-                <h3 className="mb-2 text-lg font-semibold text-teal-300">Inventory</h3>
+                <h3 className="mb-2 text-lg font-semibold text-teal-300">
+                  Inventory
+                </h3>
                 <div className="min-h-[120px] rounded-lg border border-gray-700 bg-gray-900/50 p-4">
                   {inventory && inventory.length > 0 ? (
                     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                       {inventory.map((item, index) => (
-                        <div key={`${item}-${index}`} className="flex flex-col items-center rounded-lg bg-gray-700/50 p-2 text-center">
+                        <div
+                          key={`${item}-${index}`}
+                          className="flex flex-col items-center rounded-lg bg-gray-700/50 p-2 text-center"
+                        >
                           <ItemIcon />
-                          <span className="mt-2 text-sm text-gray-200">{item}</span>
+                          <span className="mt-2 text-sm text-gray-200">
+                            {item}
+                          </span>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="pt-4 text-center text-gray-500">Your pockets are empty.</p>
+                    <p className="pt-4 text-center text-gray-500">
+                      Your pockets are empty.
+                    </p>
                   )}
                 </div>
               </TabPanel>
 
               <TabPanel className="p-6 focus:outline-none">
-                <h3 className="mb-2 text-lg font-semibold text-teal-300">Journal</h3>
+                <h3 className="mb-2 text-lg font-semibold text-teal-300">
+                  Journal
+                </h3>
                 <div className="rounded-lg border border-gray-700 bg-gray-900/50 p-4">
-                  <p className="whitespace-pre-wrap text-gray-300">{journal || 'No active quests.'}</p>
+                  <p className="whitespace-pre-wrap text-gray-300">
+                    {journal || 'No active quests.'}
+                  </p>
                 </div>
               </TabPanel>
             </TabPanels>

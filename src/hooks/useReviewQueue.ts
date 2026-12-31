@@ -8,8 +8,15 @@ export function useReviewQueue(learningState: LearningState) {
     const interval = window.setInterval(refresh, 60_000);
     window.addEventListener('focus', refresh);
     document.addEventListener('visibilitychange', refresh);
-    return () => { window.clearInterval(interval); window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); };
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, []);
-  const dueQuestionIds = useMemo(() => getDueQuestionIds(learningState, now), [learningState, now]);
+  const dueQuestionIds = useMemo(
+    () => getDueQuestionIds(learningState, now),
+    [learningState, now],
+  );
   return { dueQuestionIds, dueCount: dueQuestionIds.length };
 }

@@ -10,12 +10,20 @@ export class AIAppGeneratorService {
     this.genAI = new GoogleGenAI({ apiKey });
   }
 
-  async generateApp(request: GenerationRequest, userQuestions?: Question[], userMistakes?: Question[]): Promise<GenerationResponse> {
+  async generateApp(
+    request: GenerationRequest,
+    userQuestions?: Question[],
+    userMistakes?: Question[],
+  ): Promise<GenerationResponse> {
     try {
-      const contextPrompt = this.buildContextPrompt(request.context, userQuestions, userMistakes);
+      const contextPrompt = this.buildContextPrompt(
+        request.context,
+        userQuestions,
+        userMistakes,
+      );
       const systemPrompt = this.buildSystemPrompt();
       const helperLibrary = this.buildHelperLibrary();
-      
+
       const fullPrompt = `${systemPrompt}
 
 ${helperLibrary}
@@ -28,29 +36,32 @@ Generate a complete, self-contained HTML application that fulfills this request.
 
       const result = await this.genAI.models.generateContent({
         model: DEFAULT_TEXT_MODEL,
-        contents: [{
-          parts: [{ text: fullPrompt }]
-        }]
+        contents: [
+          {
+            parts: [{ text: fullPrompt }],
+          },
+        ],
       });
 
       const htmlContent = this.extractHTMLFromResponse(result.text || '');
-      
+
       if (!htmlContent) {
         return {
           success: false,
-          error: 'Failed to generate valid HTML content'
+          error: 'Failed to generate valid HTML content',
         };
       }
 
       return {
         success: true,
-        htmlContent
+        htmlContent,
       };
     } catch (error) {
       console.error('AI App Generation Error:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error occurred'
+        error:
+          error instanceof Error ? error.message : 'Unknown error occurred',
       };
     }
   }
@@ -175,27 +186,38 @@ window.AIHelper = {
 Use these functions to enhance your applications with AI capabilities!`;
   }
 
-  private buildContextPrompt(context: any, userQuestions?: Question[], userMistakes?: Question[]): string {
+  private buildContextPrompt(
+    context: any,
+    userQuestions?: Question[],
+    userMistakes?: Question[],
+  ): string {
     let contextPrompt = '';
 
-    if (context.includeCategories && userQuestions && userQuestions.length > 0) {
-      const categories = [...new Set(userQuestions.map(q => q.category))];
+    if (
+      context.includeCategories &&
+      userQuestions &&
+      userQuestions.length > 0
+    ) {
+      const categories = [...new Set(userQuestions.map((q) => q.category))];
       contextPrompt += `\nUSER'S QUIZ CATEGORIES: ${categories.join(', ')}\n`;
-      
+
       if (context.selectedCategories && context.selectedCategories.length > 0) {
-        const selectedQuestions = userQuestions.filter(q => 
-          context.selectedCategories.includes(q.category)
+        const selectedQuestions = userQuestions.filter((q) =>
+          context.selectedCategories.includes(q.category),
         );
-        contextPrompt += `SELECTED CATEGORY QUESTIONS:\n${selectedQuestions.map(q => 
-          `- ${q.question} (${q.category})`
-        ).join('\n')}\n`;
+        contextPrompt += `SELECTED CATEGORY QUESTIONS:\n${selectedQuestions
+          .map((q) => `- ${q.question} (${q.category})`)
+          .join('\n')}\n`;
       }
     }
 
     if (context.includeMistakes && userMistakes && userMistakes.length > 0) {
-      contextPrompt += `\nUSER'S MISTAKE AREAS (focus on these topics):\n${userMistakes.map(q => 
-        `- ${q.question} (${q.category}) - ${q.explanation || 'No explanation'}`
-      ).join('\n')}\n`;
+      contextPrompt += `\nUSER'S MISTAKE AREAS (focus on these topics):\n${userMistakes
+        .map(
+          (q) =>
+            `- ${q.question} (${q.category}) - ${q.explanation || 'No explanation'}`,
+        )
+        .join('\n')}\n`;
     }
 
     return contextPrompt;

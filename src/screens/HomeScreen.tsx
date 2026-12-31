@@ -34,22 +34,36 @@ export default function HomeScreen() {
 
       <div className="px-4 mt-8">
         <div className="flex justify-center mb-6">
-          <img src={`${import.meta.env.BASE_URL}kostudy.png`} alt="Kostudy logo" className="w-20 h-20 rounded-xl shadow-md" />
+          <img
+            src={`${import.meta.env.BASE_URL}kostudy.png`}
+            alt="Kostudy logo"
+            className="w-20 h-20 rounded-xl shadow-md"
+          />
         </div>
         <div className="bg-base-100 rounded-xl p-6 shadow-md">
           {username ? (
             <div className="text-center">
-              <h2 className="text-2xl font-bold mb-2">{t('homeScreen.welcomeBack')}, {username}!</h2>
-              <p className="text-base-content/80 mb-6">{t('homeScreen.readyToLearn')}</p>
+              <h2 className="text-2xl font-bold mb-2">
+                {t('homeScreen.welcomeBack')}, {username}!
+              </h2>
+              <p className="text-base-content/80 mb-6">
+                {t('homeScreen.readyToLearn')}
+              </p>
 
               <div className="grid grid-cols-2 gap-4 mb-8">
                 <div className="bg-primary/10 p-4 rounded-xl">
-                  <div className="text-3xl font-bold text-primary">{totalMistakes}</div>
-                  <div className="text-sm text-primary/80">{t('homeScreen.toReview')}</div>
+                  <div className="text-3xl font-bold text-primary">
+                    {totalMistakes}
+                  </div>
+                  <div className="text-sm text-primary/80">
+                    {t('homeScreen.toReview')}
+                  </div>
                 </div>
                 <div className="bg-accent/10 p-4 rounded-xl">
                   <div className="text-3xl font-bold text-accent">12</div>
-                  <div className="text-sm text-accent/80">{t('homeScreen.categories')}</div>
+                  <div className="text-sm text-accent/80">
+                    {t('homeScreen.categories')}
+                  </div>
                 </div>
               </div>
 
@@ -63,8 +77,12 @@ export default function HomeScreen() {
             </div>
           ) : (
             <div className="text-center">
-              <h2 className="text-2xl font-bold mb-2">{t('homeScreen.welcome')}</h2>
-              <p className="text-base-content/80 mb-6">{t('homeScreen.enterName')}</p>
+              <h2 className="text-2xl font-bold mb-2">
+                {t('homeScreen.welcome')}
+              </h2>
+              <p className="text-base-content/80 mb-6">
+                {t('homeScreen.enterName')}
+              </p>
 
               <form onSubmit={handleNameSubmit} className="mb-8">
                 <input

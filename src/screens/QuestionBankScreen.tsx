@@ -11,7 +11,7 @@ import {
   ArrowUpTrayIcon,
   ArrowDownTrayIcon,
   DocumentPlusIcon,
-  ChevronDownIcon
+  ChevronDownIcon,
 } from '@heroicons/react/24/outline';
 import ImportQuestionsModal from '../components/ImportQuestionsModal';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal';
@@ -26,7 +26,12 @@ type ViewMode = 'manual' | 'ai';
 export default function QuestionBankScreen() {
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const { customQuestions, deleteQuestion, addBulkQuestions, bulkDeleteQuestions } = useCustomQuestions();
+  const {
+    customQuestions,
+    deleteQuestion,
+    addBulkQuestions,
+    bulkDeleteQuestions,
+  } = useCustomQuestions();
   const [searchTerm, setSearchTerm] = useState('');
   const [isImportModalOpen, setImportModalOpen] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
@@ -40,40 +45,49 @@ export default function QuestionBankScreen() {
 
   const handleImport = (data: string, format: 'json' | 'csv') => {
     setImportError(null);
-    
+
     if (format === 'json') {
       try {
         const parsedData = JSON.parse(data);
-        
+
         // Check if the imported data has the new format with customEmojis
         if (parsedData.questions && parsedData.customEmojis) {
           // Handle new format
-          const { validQuestions, questionIds, errors } = parseAndValidate(JSON.stringify(parsedData.questions), 'json');
-          
+          const { validQuestions, questionIds, errors } = parseAndValidate(
+            JSON.stringify(parsedData.questions),
+            'json',
+          );
+
           if (errors.length > 0) {
             // Format the error message for better readability
             const formattedError = `${t('questionBankScreen.importModal.importFailed')}\n\n- ${errors.join('\n- ')}`;
             setImportError(formattedError);
             return; // Keep the modal open to show the error
           }
-          
+
           // Save custom emojis to localStorage
-          localStorage.setItem('customCategoryEmojis', JSON.stringify(parsedData.customEmojis));
-          
+          localStorage.setItem(
+            'customCategoryEmojis',
+            JSON.stringify(parsedData.customEmojis),
+          );
+
           if (validQuestions.length > 0) {
             addBulkQuestions(validQuestions, questionIds);
           }
         } else {
           // Handle old format (only questions)
-          const { validQuestions, questionIds, errors } = parseAndValidate(data, 'json');
-          
+          const { validQuestions, questionIds, errors } = parseAndValidate(
+            data,
+            'json',
+          );
+
           if (errors.length > 0) {
             // Format the error message for better readability
             const formattedError = `${t('questionBankScreen.importModal.importFailed')}\n\n- ${errors.join('\n- ')}`;
             setImportError(formattedError);
             return; // Keep the modal open to show the error
           }
-          
+
           if (validQuestions.length > 0) {
             addBulkQuestions(validQuestions, questionIds);
           }
@@ -84,35 +98,41 @@ export default function QuestionBankScreen() {
       }
     } else {
       // For CSV, use the existing logic
-      const { validQuestions, questionIds, errors } = parseAndValidate(data, format);
-      
+      const { validQuestions, questionIds, errors } = parseAndValidate(
+        data,
+        format,
+      );
+
       if (errors.length > 0) {
         // Format the error message for better readability
         const formattedError = `${t('questionBankScreen.importModal.importFailed')}\n\n- ${errors.join('\n- ')}`;
         setImportError(formattedError);
         return; // Keep the modal open to show the error
       }
-      
+
       if (validQuestions.length > 0) {
         addBulkQuestions(validQuestions, questionIds);
       }
     }
-    
+
     setImportModalOpen(false);
   };
 
   const handleExport = () => {
     // Get custom emojis from localStorage
-    const customEmojis = JSON.parse(localStorage.getItem('customCategoryEmojis') || '{}');
-    
+    const customEmojis = JSON.parse(
+      localStorage.getItem('customCategoryEmojis') || '{}',
+    );
+
     // Create export data object
     const exportData = {
       questions: customQuestions,
-      customEmojis: customEmojis
+      customEmojis: customEmojis,
     };
-    
+
     const dataStr = JSON.stringify(exportData, null, 2);
-    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+    const dataUri =
+      'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
 
     const exportFileDefaultName = 'quiz_data.json';
 
@@ -124,21 +144,27 @@ export default function QuestionBankScreen() {
 
   const filteredQuestions = useMemo(() => {
     const normalizedSearch = searchTerm.trim().toLowerCase();
-    return customQuestions.filter((question) =>
-      question.question.toLowerCase().includes(normalizedSearch) ||
-      question.category.toLowerCase().includes(normalizedSearch)
+    return customQuestions.filter(
+      (question) =>
+        question.question.toLowerCase().includes(normalizedSearch) ||
+        question.category.toLowerCase().includes(normalizedSearch),
     );
   }, [customQuestions, searchTerm]);
 
   const selectedFilteredCount = useMemo(() => {
-    const filteredIds = new Set(filteredQuestions.map((question) => question.id));
+    const filteredIds = new Set(
+      filteredQuestions.map((question) => question.id),
+    );
     return selectedQuestions.filter((id) => filteredIds.has(id)).length;
   }, [filteredQuestions, selectedQuestions]);
-  const isAllSelected = filteredQuestions.length > 0 && selectedFilteredCount === filteredQuestions.length;
+  const isAllSelected =
+    filteredQuestions.length > 0 &&
+    selectedFilteredCount === filteredQuestions.length;
   const isPartiallySelected = selectedFilteredCount > 0 && !isAllSelected;
 
   useEffect(() => {
-    if (selectAllRef.current) selectAllRef.current.indeterminate = isPartiallySelected;
+    if (selectAllRef.current)
+      selectAllRef.current.indeterminate = isPartiallySelected;
   }, [isPartiallySelected]);
 
   const handleAiQuestionsGenerated = (questions: Question[]) => {
@@ -147,21 +173,30 @@ export default function QuestionBankScreen() {
   };
 
   const handleSelectQuestion = (id: string) => {
-    setSelectedQuestions(prev =>
-      prev.includes(id) ? prev.filter(qid => qid !== id) : [...prev, id]
+    setSelectedQuestions((prev) =>
+      prev.includes(id) ? prev.filter((qid) => qid !== id) : [...prev, id],
     );
   };
 
   const handleSelectAll = () => {
     setSelectedQuestions((current) => {
-      const filteredIds = new Set(filteredQuestions.map((question) => question.id));
-      const everyFilteredQuestionIsSelected = filteredQuestions.every((question) => current.includes(question.id));
+      const filteredIds = new Set(
+        filteredQuestions.map((question) => question.id),
+      );
+      const everyFilteredQuestionIsSelected = filteredQuestions.every(
+        (question) => current.includes(question.id),
+      );
 
       if (everyFilteredQuestionIsSelected) {
         return current.filter((id) => !filteredIds.has(id));
       }
 
-      return [...new Set([...current, ...filteredQuestions.map((question) => question.id)])];
+      return [
+        ...new Set([
+          ...current,
+          ...filteredQuestions.map((question) => question.id),
+        ]),
+      ];
     });
   };
 
@@ -178,11 +213,21 @@ export default function QuestionBankScreen() {
       {aiFeaturesEnabled && config.aiFeatures?.enableAIGeneration && (
         <div className="px-4 mb-4">
           <div className="tabs tabs-boxed bg-base-200/50">
-            <button type="button" aria-pressed={viewMode === 'manual'} className={`tab tab-lg flex-1 ${viewMode === 'manual' ? 'tab-active !bg-primary !text-primary-content' : ''}`} onClick={() => setViewMode('manual')}>
+            <button
+              type="button"
+              aria-pressed={viewMode === 'manual'}
+              className={`tab tab-lg flex-1 ${viewMode === 'manual' ? 'tab-active !bg-primary !text-primary-content' : ''}`}
+              onClick={() => setViewMode('manual')}
+            >
               <Bars3Icon className="w-5 h-5 mr-2" />
               {t('questionBankScreen.manual')}
             </button>
-            <button type="button" aria-pressed={viewMode === 'ai'} className={`tab tab-lg flex-1 ${viewMode === 'ai' ? 'tab-active !bg-primary !text-primary-content' : ''}`} onClick={() => setViewMode('ai')}>
+            <button
+              type="button"
+              aria-pressed={viewMode === 'ai'}
+              className={`tab tab-lg flex-1 ${viewMode === 'ai' ? 'tab-active !bg-primary !text-primary-content' : ''}`}
+              onClick={() => setViewMode('ai')}
+            >
               <CpuChipIcon className="w-5 h-5 mr-2" />
               {t('questionBankScreen.aiMode')}
             </button>
@@ -194,7 +239,11 @@ export default function QuestionBankScreen() {
       {viewMode === 'manual' && (
         <div className="px-4 mb-4">
           <div className="flex gap-2 justify-center items-center mb-2">
-            <button type="button" onClick={() => navigate('/questions/new')} className="btn btn-primary">
+            <button
+              type="button"
+              onClick={() => navigate('/questions/new')}
+              className="btn btn-primary"
+            >
               <DocumentPlusIcon className="w-5 h-5" />
               {t('questionBankScreen.addNew')}
             </button>
@@ -204,15 +253,26 @@ export default function QuestionBankScreen() {
                 {t('questionBankScreen.options')}
                 <ChevronDownIcon className="w-5 h-5" />
               </button>
-              <ul tabIndex={0} className="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-52 z-[1]">
+              <ul
+                tabIndex={0}
+                className="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-52 z-[1]"
+              >
                 <li>
-                  <button type="button" className="w-full" onClick={() => setImportModalOpen(true)}>
+                  <button
+                    type="button"
+                    className="w-full"
+                    onClick={() => setImportModalOpen(true)}
+                  >
                     <ArrowUpTrayIcon className="w-5 h-5" />
                     {t('questionBankScreen.import')}
                   </button>
                 </li>
                 <li>
-                  <button type="button" className="w-full" onClick={handleExport}>
+                  <button
+                    type="button"
+                    className="w-full"
+                    onClick={handleExport}
+                  >
                     <ArrowDownTrayIcon className="w-5 h-5" />
                     {t('questionBankScreen.export')}
                   </button>
@@ -233,8 +293,13 @@ export default function QuestionBankScreen() {
             {/* Search and Select All */}
             <div className="px-4 mb-4 flex flex-col sm:flex-row items-stretch sm:items-center sm:justify-between gap-4">
               <div className="relative flex-grow">
-                <label htmlFor={searchInputId} className="sr-only">{t('questionBankScreen.searchPlaceholder')}</label>
-                <MagnifyingGlassIcon aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-base-content/40" />
+                <label htmlFor={searchInputId} className="sr-only">
+                  {t('questionBankScreen.searchPlaceholder')}
+                </label>
+                <MagnifyingGlassIcon
+                  aria-hidden="true"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-base-content/40"
+                />
                 <input
                   id={searchInputId}
                   type="search"
@@ -256,12 +321,19 @@ export default function QuestionBankScreen() {
                     disabled={filteredQuestions.length === 0}
                     id={selectAllId}
                   />
-                  <label htmlFor={selectAllId} className="ml-2 cursor-pointer">{t('questionBankScreen.selectAll')}</label>
+                  <label htmlFor={selectAllId} className="ml-2 cursor-pointer">
+                    {t('questionBankScreen.selectAll')}
+                  </label>
                 </div>
                 {selectedQuestions.length > 0 && (
-                  <button type="button" onClick={handleDeleteSelected} className="btn btn-error ml-4">
+                  <button
+                    type="button"
+                    onClick={handleDeleteSelected}
+                    className="btn btn-error ml-4"
+                  >
                     <TrashIcon className="w-5 h-5 mr-2" />
-                    {t('questionBankScreen.delete')} ({selectedQuestions.length})
+                    {t('questionBankScreen.delete')} ({selectedQuestions.length}
+                    )
                   </button>
                 )}
               </div>
@@ -270,8 +342,11 @@ export default function QuestionBankScreen() {
             {/* Question List */}
             <div className="px-4 space-y-3 pb-24">
               {filteredQuestions.length > 0 ? (
-                filteredQuestions.map(question => (
-                  <div key={question.id} className={`card flex items-start p-4 ${selectedQuestions.includes(question.id) ? 'ring-2 ring-primary' : ''}`}>
+                filteredQuestions.map((question) => (
+                  <div
+                    key={question.id}
+                    className={`card flex items-start p-4 ${selectedQuestions.includes(question.id) ? 'ring-2 ring-primary' : ''}`}
+                  >
                     <input
                       type="checkbox"
                       className="checkbox checkbox-primary mr-4 mt-1"
@@ -280,19 +355,32 @@ export default function QuestionBankScreen() {
                       aria-labelledby={`question-${question.id}-label`}
                     />
                     <div className="flex-grow">
-                      <p id={`question-${question.id}-label`} className="font-semibold text-base-content">{question.question}</p>
+                      <p
+                        id={`question-${question.id}-label`}
+                        className="font-semibold text-base-content"
+                      >
+                        {question.question}
+                      </p>
                       <div className="flex flex-wrap gap-2 items-center mt-2 text-sm text-base-content/80">
-                        <span className="badge badge-ghost">{question.category}</span>
-                        <span className="badge badge-outline">{question.difficulty}</span>
+                        <span className="badge badge-ghost">
+                          {question.category}
+                        </span>
+                        <span className="badge badge-outline">
+                          {question.difficulty}
+                        </span>
                       </div>
                       <div className="flex justify-end items-center mt-3 space-x-2 border-t border-base-200/50 pt-3">
-                        <button type="button"
-                          onClick={() => navigate(`/questions/edit/${question.id}`)}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(`/questions/edit/${question.id}`)
+                          }
                           className="btn btn-sm btn-ghost text-primary"
                         >
                           {t('questionBankScreen.edit')}
                         </button>
-                        <button type="button"
+                        <button
+                          type="button"
                           onClick={() => {
                             setQuestionToDelete(question.id);
                             setDeleteModalOpen(true);
@@ -307,12 +395,22 @@ export default function QuestionBankScreen() {
                 ))
               ) : (
                 <div className="text-center py-16">
-                  <h3 className="text-xl font-semibold text-base-content/70">{t('questionBankScreen.noQuestions')}</h3>
+                  <h3 className="text-xl font-semibold text-base-content/70">
+                    {t('questionBankScreen.noQuestions')}
+                  </h3>
                   <p className="text-base-content/50 mt-2">
-                    {searchTerm ? t('questionBankScreen.noResults', { searchTerm: searchTerm }) : t('questionBankScreen.emptyBank')}
+                    {searchTerm
+                      ? t('questionBankScreen.noResults', {
+                          searchTerm: searchTerm,
+                        })
+                      : t('questionBankScreen.emptyBank')}
                   </p>
                   {!searchTerm && (
-                    <button type="button" onClick={() => navigate('/questions/new')} className="btn btn-primary mt-6">
+                    <button
+                      type="button"
+                      onClick={() => navigate('/questions/new')}
+                      className="btn btn-primary mt-6"
+                    >
                       <PlusIcon className="w-5 h-5 mr-2" />
                       {t('questionBankScreen.addFirstQuestion')}
                     </button>
@@ -349,7 +447,6 @@ export default function QuestionBankScreen() {
         title={t('questionBankScreen.confirmDelete.title')}
         message={t('questionBankScreen.confirmDelete.message')}
       />
-
     </div>
   );
 }

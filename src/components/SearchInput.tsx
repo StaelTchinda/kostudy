@@ -10,8 +10,8 @@ interface SearchInputProps {
 export default function SearchInput({
   value,
   onChange,
-  placeholder = "Search...",
-  className = ""
+  placeholder = 'Search...',
+  className = '',
 }: SearchInputProps) {
   const baseClasses = `
     input input-bordered w-full pl-10 pr-4 py-2

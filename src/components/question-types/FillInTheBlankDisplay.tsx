@@ -8,7 +8,12 @@ interface Props {
   showResult: boolean;
 }
 
-const FillInTheBlankDisplay: React.FC<Props> = ({ question, selectedAnswer, onAnswerSelect, showResult }) => {
+const FillInTheBlankDisplay: React.FC<Props> = ({
+  question,
+  selectedAnswer,
+  onAnswerSelect,
+  showResult,
+}) => {
   const [inputValue, setInputValue] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -18,11 +23,18 @@ const FillInTheBlankDisplay: React.FC<Props> = ({ question, selectedAnswer, onAn
     }
   };
 
-  const isCorrect = selectedAnswer?.toLowerCase() === question.correctAnswer.toLowerCase();
+  const isCorrect =
+    selectedAnswer?.toLowerCase() === question.correctAnswer.toLowerCase();
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {question.imageUrl && <img src={question.imageUrl} alt="Question" className="w-full h-auto object-cover rounded-lg mb-4" />}
+      {question.imageUrl && (
+        <img
+          src={question.imageUrl}
+          alt="Question"
+          className="w-full h-auto object-cover rounded-lg mb-4"
+        />
+      )}
       <input
         type="text"
         value={inputValue}

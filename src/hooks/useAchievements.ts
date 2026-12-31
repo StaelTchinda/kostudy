@@ -22,33 +22,35 @@ const initialUserAchievements = achievements.reduce((acc, achievement) => {
 }, {} as UserAchievements);
 
 export const useAchievements = () => {
-  const [userAchievements, setUserAchievements] = useLocalStorage<UserAchievements>(
-    'userAchievements',
-    initialUserAchievements
-  );
-  
+  const [userAchievements, setUserAchievements] =
+    useLocalStorage<UserAchievements>(
+      'userAchievements',
+      initialUserAchievements,
+    );
+
   // Migrate user achievements if needed
   useEffect(() => {
     // Simple check: if the data in localStorage is not an object with the expected structure, reset
     // We expect it to be an object where keys are achievement IDs
     // and values are Achievement objects with at least an 'id' property
     let needsReset = false;
-    
+
     if (typeof userAchievements !== 'object' || userAchievements === null) {
       needsReset = true;
     } else {
       // Check if it has the expected achievement IDs
-      const hasExpectedIds = achievements.every(achievement => 
-        userAchievements.hasOwnProperty(achievement.id) && 
-        typeof userAchievements[achievement.id] === 'object' &&
-        (userAchievements[achievement.id] as any).id === achievement.id
+      const hasExpectedIds = achievements.every(
+        (achievement) =>
+          userAchievements.hasOwnProperty(achievement.id) &&
+          typeof userAchievements[achievement.id] === 'object' &&
+          (userAchievements[achievement.id] as any).id === achievement.id,
       );
-      
+
       if (!hasExpectedIds) {
         needsReset = true;
       }
     }
-    
+
     if (needsReset) {
       // Reset to initial data
       setUserAchievements(initialUserAchievements);
@@ -69,7 +71,8 @@ export const useAchievements = () => {
 
       switch (achievement.criteria.type) {
         case 'questions_answered':
-          shouldUnlock = progress.questionsAnswered >= achievement.criteria.value;
+          shouldUnlock =
+            progress.questionsAnswered >= achievement.criteria.value;
           break;
         case 'correct_answers':
           shouldUnlock = progress.correctAnswers >= achievement.criteria.value;
@@ -78,7 +81,9 @@ export const useAchievements = () => {
           shouldUnlock = progress.maxStreak >= achievement.criteria.value;
           break;
         case 'categories_completed': {
-          const completedCategories = Object.values(progress.categoriesCompleted).filter(Boolean).length;
+          const completedCategories = Object.values(
+            progress.categoriesCompleted,
+          ).filter(Boolean).length;
           shouldUnlock = completedCategories >= achievement.criteria.value;
           break;
         }
@@ -86,7 +91,8 @@ export const useAchievements = () => {
           shouldUnlock = progress.perfectScores >= achievement.criteria.value;
           break;
         case 'mistakes_reviewed':
-          shouldUnlock = progress.mistakesReviewed >= achievement.criteria.value;
+          shouldUnlock =
+            progress.mistakesReviewed >= achievement.criteria.value;
           break;
         case 'speed':
           // Unlock if user's best time is less than or equal to target seconds
@@ -98,7 +104,7 @@ export const useAchievements = () => {
         updatedAchievements[achievement.id] = {
           ...achievement,
           unlocked: true,
-          unlockedAt: Date.now()
+          unlockedAt: Date.now(),
         };
         hasNewUnlock = true;
         newUnlockedAchievement = updatedAchievements[achievement.id];
@@ -127,41 +133,44 @@ export const useAchievements = () => {
     // Time to answer the last question, in seconds
     timeToAnswerSec?: number;
   }) => {
-    setProgress(prev => {
+    setProgress((prev) => {
       const updated = { ...prev };
-      
+
       if (results.questionsAnswered) {
         updated.questionsAnswered += results.questionsAnswered;
       }
-      
+
       if (results.correctAnswers) {
         updated.correctAnswers += results.correctAnswers;
       }
-      
+
       if (results.streak !== undefined) {
         updated.currentStreak = results.streak;
         if (results.streak > updated.maxStreak) {
           updated.maxStreak = results.streak;
         }
       }
-      
+
       if (results.category && results.categoryCompleted) {
         // Only mark category as completed when explicitly instructed
         updated.categoriesCompleted[results.category] = true;
       }
-      
+
       if (results.isPerfectScore) {
         updated.perfectScores += 1;
       }
-      
+
       if (results.mistakesReviewed) {
         updated.mistakesReviewed += results.mistakesReviewed;
       }
 
       if (typeof results.timeToAnswerSec === 'number') {
-        updated.bestTimeSeconds = Math.min(updated.bestTimeSeconds, results.timeToAnswerSec);
+        updated.bestTimeSeconds = Math.min(
+          updated.bestTimeSeconds,
+          results.timeToAnswerSec,
+        );
       }
-      
+
       return updated;
     });
   };
@@ -176,24 +185,26 @@ export const useAchievements = () => {
       categoriesCompleted: {},
       perfectScores: 0,
       mistakesReviewed: 0,
-      bestTimeSeconds: Number.POSITIVE_INFINITY
-    }
+      bestTimeSeconds: Number.POSITIVE_INFINITY,
+    },
   );
 
   // Get achievement statistics
   const getAchievementStats = () => {
     const allAchievements = Object.values(userAchievements);
-    const unlocked = allAchievements.filter((a: Achievement) => a.unlocked).length;
+    const unlocked = allAchievements.filter(
+      (a: Achievement) => a.unlocked,
+    ).length;
     const total = allAchievements.length;
     const points = allAchievements
       .filter((a: Achievement) => a.unlocked)
       .reduce((sum, a) => sum + a.reward.points, 0);
-    
+
     return {
       unlocked,
       total,
       percentage: total > 0 ? Math.round((unlocked / total) * 100) : 0,
-      points
+      points,
     };
   };
 
@@ -210,14 +221,20 @@ export const useAchievements = () => {
       .filter((a: Achievement) => !a.unlocked)
       .sort((a, b) => {
         // Sort by tier importance
-        const tierOrder: Record<string, number> = { platinum: 4, gold: 3, silver: 2, bronze: 1 };
+        const tierOrder: Record<string, number> = {
+          platinum: 4,
+          gold: 3,
+          silver: 2,
+          bronze: 1,
+        };
         return tierOrder[b.tier] - tierOrder[a.tier];
       });
   };
 
   // Check achievements when progress changes
-  const [newlyUnlockedAchievement, setNewlyUnlockedAchievement] = useState<Achievement | null>(null);
-  
+  const [newlyUnlockedAchievement, setNewlyUnlockedAchievement] =
+    useState<Achievement | null>(null);
+
   useEffect(() => {
     const unlocked = checkAchievements();
     setNewlyUnlockedAchievement(unlocked);
@@ -237,6 +254,6 @@ export const useAchievements = () => {
     getLockedAchievements,
     checkAchievements,
     newlyUnlockedAchievement,
-    clearNewlyUnlockedAchievement
+    clearNewlyUnlockedAchievement,
   };
 };

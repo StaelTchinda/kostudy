@@ -1,21 +1,21 @@
 import React, { useState, useRef } from 'react';
-import { 
-  MediaContextType, 
-  MediaContext, 
-  MEDIA_CONFIGS, 
-  MEDIA_CONTEXT_LABELS, 
+import {
+  MediaContextType,
+  MediaContext,
+  MEDIA_CONFIGS,
+  MEDIA_CONTEXT_LABELS,
   MEDIA_CONTEXT_ICONS,
   validateMediaFile,
-  isValidYouTubeUrl
+  isValidYouTubeUrl,
 } from '../types/media';
-import { 
-  PhotoIcon, 
-  VideoCameraIcon, 
-  SpeakerWaveIcon, 
+import {
+  PhotoIcon,
+  VideoCameraIcon,
+  SpeakerWaveIcon,
   DocumentIcon,
   XMarkIcon,
   ExclamationTriangleIcon,
-  ChevronDownIcon
+  ChevronDownIcon,
 } from '@heroicons/react/24/outline';
 import { FaYoutube } from 'react-icons/fa';
 
@@ -27,12 +27,14 @@ interface CollapsibleMediaContextSelectorProps {
   defaultExpanded?: boolean;
 }
 
-const CollapsibleMediaContextSelector: React.FC<CollapsibleMediaContextSelectorProps> = ({
+const CollapsibleMediaContextSelector: React.FC<
+  CollapsibleMediaContextSelectorProps
+> = ({
   value,
   onChange,
   disabled = false,
   className = '',
-  defaultExpanded = false
+  defaultExpanded = false,
 }) => {
   const [youtubeUrl, setYoutubeUrl] = useState(value.url || '');
   const [error, setError] = useState<string | null>(null);
@@ -100,12 +102,21 @@ const CollapsibleMediaContextSelector: React.FC<CollapsibleMediaContextSelectorP
     }
   };
 
-  const contextTypes: MediaContextType[] = ['none', 'image', 'video', 'youtube', 'audio', 'pdf'];
+  const contextTypes: MediaContextType[] = [
+    'none',
+    'image',
+    'video',
+    'youtube',
+    'audio',
+    'pdf',
+  ];
 
   const getContextSummary = () => {
     if (value.type === 'none') return 'No Media Context';
-    if (value.type === 'youtube' && value.url) return `YouTube: ${value.url.substring(0, 50)}...`;
-    if (value.file) return `${MEDIA_CONTEXT_LABELS[value.type]}: ${value.file.name}`;
+    if (value.type === 'youtube' && value.url)
+      return `YouTube: ${value.url.substring(0, 50)}...`;
+    if (value.file)
+      return `${MEDIA_CONTEXT_LABELS[value.type]}: ${value.file.name}`;
     return `${MEDIA_CONTEXT_LABELS[value.type]} Context`;
   };
 
@@ -120,15 +131,13 @@ const CollapsibleMediaContextSelector: React.FC<CollapsibleMediaContextSelectorP
       >
         <div className="flex items-center gap-3">
           {getContextIcon(value.type)}
-          <span className="font-medium text-left">
-            {getContextSummary()}
-          </span>
+          <span className="font-medium text-left">{getContextSummary()}</span>
         </div>
-        <ChevronDownIcon 
+        <ChevronDownIcon
           className={`w-5 h-5 transform transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
         />
       </button>
-      
+
       {/* Expandable Content */}
       {isExpanded && (
         <div className="mt-4 p-4 bg-base-100 rounded-lg border border-base-300 space-y-4">
@@ -146,9 +155,10 @@ const CollapsibleMediaContextSelector: React.FC<CollapsibleMediaContextSelectorP
                   disabled={disabled}
                   className={`
                     flex items-center justify-center gap-2 p-3 rounded-lg border-2 transition-all duration-200
-                    ${value.type === type
-                      ? 'border-primary bg-primary/10 text-primary'
-                      : 'border-base-300 bg-base-100 text-base-content hover:border-primary/50'
+                    ${
+                      value.type === type
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-base-300 bg-base-100 text-base-content hover:border-primary/50'
                     }
                     ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
                   `}
@@ -191,7 +201,7 @@ const CollapsibleMediaContextSelector: React.FC<CollapsibleMediaContextSelectorP
               <label className="block text-sm font-medium text-base-content mb-2">
                 Upload {MEDIA_CONTEXT_LABELS[value.type]}
               </label>
-              
+
               <div className="space-y-2">
                 <input
                   ref={fileInputRef}
@@ -201,7 +211,7 @@ const CollapsibleMediaContextSelector: React.FC<CollapsibleMediaContextSelectorP
                   disabled={disabled}
                   className="file-input file-input-bordered w-full"
                 />
-                
+
                 {MEDIA_CONFIGS[value.type] && (
                   <p className="text-xs text-base-content/60">
                     {MEDIA_CONFIGS[value.type]!.description}
@@ -261,7 +271,10 @@ const CollapsibleMediaContextSelector: React.FC<CollapsibleMediaContextSelectorP
           {value.type !== 'none' && (
             <div className="p-3 bg-info/10 border border-info/20 rounded-lg">
               <p className="text-sm text-info-content">
-                <strong>How it works:</strong> The selected {MEDIA_CONTEXT_LABELS[value.type].toLowerCase()} will be analyzed by AI to provide context for generating questions or answering your queries.
+                <strong>How it works:</strong> The selected{' '}
+                {MEDIA_CONTEXT_LABELS[value.type].toLowerCase()} will be
+                analyzed by AI to provide context for generating questions or
+                answering your queries.
               </p>
             </div>
           )}

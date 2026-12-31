@@ -12,9 +12,9 @@ export interface Question {
 }
 
 export interface Stat {
-    name: string;
-    value: number;
-    maxValue?: number;
+  name: string;
+  value: number;
+  maxValue?: number;
 }
 
 export interface WorldState {
@@ -78,9 +78,9 @@ export interface WorldPreset {
 }
 
 export interface HeroPreset {
-    id: string;
-    name: string;
-    description: string;
-    prompt: string;
-    icon: React.FC;
+  id: string;
+  name: string;
+  description: string;
+  prompt: string;
+  icon: React.FC;
 }

@@ -1,20 +1,20 @@
 import React, { useState, useRef } from 'react';
-import { 
-  MediaContextType, 
-  MediaContext, 
-  MEDIA_CONFIGS, 
-  MEDIA_CONTEXT_LABELS, 
+import {
+  MediaContextType,
+  MediaContext,
+  MEDIA_CONFIGS,
+  MEDIA_CONTEXT_LABELS,
   MEDIA_CONTEXT_ICONS,
   validateMediaFile,
-  isValidYouTubeUrl
+  isValidYouTubeUrl,
 } from '../types/media';
-import { 
-  PhotoIcon, 
-  VideoCameraIcon, 
-  SpeakerWaveIcon, 
+import {
+  PhotoIcon,
+  VideoCameraIcon,
+  SpeakerWaveIcon,
   DocumentIcon,
   XMarkIcon,
-  ExclamationTriangleIcon
+  ExclamationTriangleIcon,
 } from '@heroicons/react/24/outline';
 import { FaYoutube } from 'react-icons/fa';
 
@@ -29,7 +29,7 @@ const MediaContextSelector: React.FC<MediaContextSelectorProps> = ({
   value,
   onChange,
   disabled = false,
-  className = ''
+  className = '',
 }) => {
   const [youtubeUrl, setYoutubeUrl] = useState(value.url || '');
   const [error, setError] = useState<string | null>(null);
@@ -96,7 +96,14 @@ const MediaContextSelector: React.FC<MediaContextSelectorProps> = ({
     }
   };
 
-  const contextTypes: MediaContextType[] = ['none', 'image', 'video', 'youtube', 'audio', 'pdf'];
+  const contextTypes: MediaContextType[] = [
+    'none',
+    'image',
+    'video',
+    'youtube',
+    'audio',
+    'pdf',
+  ];
 
   return (
     <div className={`space-y-4 ${className}`}>
@@ -114,9 +121,10 @@ const MediaContextSelector: React.FC<MediaContextSelectorProps> = ({
               disabled={disabled}
               className={`
                 flex items-center justify-center gap-2 p-3 rounded-lg border-2 transition-all duration-200
-                ${value.type === type
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-base-300 bg-base-100 text-base-content hover:border-primary/50'
+                ${
+                  value.type === type
+                    ? 'border-primary bg-primary/10 text-primary'
+                    : 'border-base-300 bg-base-100 text-base-content hover:border-primary/50'
                 }
                 ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
               `}
@@ -159,7 +167,7 @@ const MediaContextSelector: React.FC<MediaContextSelectorProps> = ({
           <label className="block text-sm font-medium text-base-content mb-2">
             Upload {MEDIA_CONTEXT_LABELS[value.type]}
           </label>
-          
+
           <div className="space-y-2">
             <input
               ref={fileInputRef}
@@ -169,7 +177,7 @@ const MediaContextSelector: React.FC<MediaContextSelectorProps> = ({
               disabled={disabled}
               className="file-input file-input-bordered w-full"
             />
-            
+
             {MEDIA_CONFIGS[value.type] && (
               <p className="text-xs text-base-content/60">
                 {MEDIA_CONFIGS[value.type]!.description}
@@ -229,7 +237,10 @@ const MediaContextSelector: React.FC<MediaContextSelectorProps> = ({
       {value.type !== 'none' && (
         <div className="p-3 bg-info/10 border border-info/20 rounded-lg">
           <p className="text-sm text-info-content">
-            <strong>How it works:</strong> The selected {MEDIA_CONTEXT_LABELS[value.type].toLowerCase()} will be analyzed by AI to provide context for generating questions or answering your queries.
+            <strong>How it works:</strong> The selected{' '}
+            {MEDIA_CONTEXT_LABELS[value.type].toLowerCase()} will be analyzed by
+            AI to provide context for generating questions or answering your
+            queries.
           </p>
         </div>
       )}

@@ -19,18 +19,18 @@ export default function Header({
   backTo,
   backLabel,
   showSettings = true,
-  showThemeToggle = true
+  showThemeToggle = true,
 }: HeaderProps) {
   const { t } = useLanguage();
   const { designTokens } = useTheme();
 
   return (
     <header
-          className="relative z-10 bg-base-100 shadow-sm  px-4 py-2 mb-4"
-          style={{
-            transition: `background-color ${designTokens.transitions.duration} ${designTokens.transitions.timing}, color ${designTokens.transitions.duration} ${designTokens.transitions.timing}`,
-          }}
-        >
+      className="relative z-10 bg-base-100 shadow-sm  px-4 py-2 mb-4"
+      style={{
+        transition: `background-color ${designTokens.transitions.duration} ${designTokens.transitions.timing}, color ${designTokens.transitions.duration} ${designTokens.transitions.timing}`,
+      }}
+    >
       <div className="container mx-auto">
         <div className="flex items-center justify-between h-12">
           <div className="flex items-center gap-2 h-12">
@@ -44,10 +44,16 @@ export default function Header({
                 }}
               >
                 <ArrowLeftIcon className="w-5 h-5" />
-                {backLabel && <span className="ml-1 text-sm font-medium">{backLabel}</span>}
+                {backLabel && (
+                  <span className="ml-1 text-sm font-medium">{backLabel}</span>
+                )}
               </Link>
             )}
-            <Link to="/" className="mr-2 inline-flex h-12 items-center" aria-label={t('homeScreen.welcome')}>
+            <Link
+              to="/"
+              className="mr-2 inline-flex h-12 items-center"
+              aria-label={t('homeScreen.welcome')}
+            >
               <img
                 src={`${import.meta.env.BASE_URL}kostudy.png`}
                 alt="Kostudy logo"

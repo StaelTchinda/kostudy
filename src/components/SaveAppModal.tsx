@@ -11,7 +11,7 @@ interface SaveAppModalProps {
 const SaveAppModal: React.FC<SaveAppModalProps> = ({
   onSave,
   onCancel,
-  suggestedName = ''
+  suggestedName = '',
 }) => {
   const { t } = useLanguage();
   const [name, setName] = useState(suggestedName);
@@ -20,13 +20,13 @@ const SaveAppModal: React.FC<SaveAppModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!name.trim()) {
       return;
     }
 
     setIsSubmitting(true);
-    
+
     try {
       await onSave(name.trim(), description.trim());
     } catch (error) {
@@ -43,7 +43,7 @@ const SaveAppModal: React.FC<SaveAppModalProps> = ({
   };
 
   return (
-    <div 
+    <div
       className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
       onClick={handleBackdropClick}
     >
@@ -89,7 +89,10 @@ const SaveAppModal: React.FC<SaveAppModalProps> = ({
 
           {/* App Description */}
           <div>
-            <label htmlFor="appDescription" className="block text-sm font-medium mb-2">
+            <label
+              htmlFor="appDescription"
+              className="block text-sm font-medium mb-2"
+            >
               {t('aiGenerator.saveModal.descriptionLabel')}
             </label>
             <textarea

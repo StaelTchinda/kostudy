@@ -4,13 +4,13 @@ import { OrchestrationResult } from '../services/aiOrchestrator';
 import AIDevAgent from './AIDevAgent';
 import AIResultsViewer from './AIResultsViewer';
 import { AIProvider, DEFAULT_AI_PROVIDER } from '../types/aiProvider';
-import { 
+import {
   SparklesIcon,
   CpuChipIcon,
   ArrowLeftIcon,
   DocumentDuplicateIcon,
   ShareIcon,
-  BookmarkIcon
+  BookmarkIcon,
 } from '@heroicons/react/24/outline';
 
 interface AIOrchestrationHubProps {
@@ -19,14 +19,18 @@ interface AIOrchestrationHubProps {
 
 const AIOrchestrationHub: React.FC<AIOrchestrationHubProps> = ({ onClose }) => {
   const [geminiApiKey] = useLocalStorage('geminiApiKey', '');
-  const [aiProvider] = useLocalStorage<AIProvider>('aiProvider', DEFAULT_AI_PROVIDER);
-  const [currentResult, setCurrentResult] = useState<OrchestrationResult | null>(null);
+  const [aiProvider] = useLocalStorage<AIProvider>(
+    'aiProvider',
+    DEFAULT_AI_PROVIDER,
+  );
+  const [currentResult, setCurrentResult] =
+    useState<OrchestrationResult | null>(null);
   const [resultHistory, setResultHistory] = useState<OrchestrationResult[]>([]);
   const [showHistory, setShowHistory] = useState(false);
 
   const handleResult = (result: OrchestrationResult) => {
     setCurrentResult(result);
-    setResultHistory(prev => [result, ...prev.slice(0, 9)]); // Keep last 10 results
+    setResultHistory((prev) => [result, ...prev.slice(0, 9)]); // Keep last 10 results
   };
 
   const handleFeedback = (feedback: string) => {
@@ -52,11 +56,15 @@ const AIOrchestrationHub: React.FC<AIOrchestrationHubProps> = ({ onClose }) => {
 
   const handleShare = () => {
     if (currentResult && navigator.share) {
-      navigator.share({
-        title: 'AI Generated Content',
-        text: currentResult.taskPlan?.description || 'Check out this AI-generated content!',
-        url: window.location.href
-      }).catch(console.error);
+      navigator
+        .share({
+          title: 'AI Generated Content',
+          text:
+            currentResult.taskPlan?.description ||
+            'Check out this AI-generated content!',
+          url: window.location.href,
+        })
+        .catch(console.error);
     } else {
       // Fallback: copy to clipboard
       if (currentResult) {
@@ -86,7 +94,7 @@ const AIOrchestrationHub: React.FC<AIOrchestrationHubProps> = ({ onClose }) => {
                   <ArrowLeftIcon className="w-4 h-4" />
                 </button>
               )}
-              
+
               <div className="flex items-center space-x-3">
                 <div className="p-2 bg-white/10 rounded-lg">
                   <SparklesIcon className="w-6 h-6" />
@@ -112,7 +120,7 @@ const AIOrchestrationHub: React.FC<AIOrchestrationHubProps> = ({ onClose }) => {
                   History ({resultHistory.length})
                 </button>
               )}
-              
+
               {currentResult && (
                 <>
                   <button
@@ -139,10 +147,7 @@ const AIOrchestrationHub: React.FC<AIOrchestrationHubProps> = ({ onClose }) => {
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
           {/* AI Development Agent */}
           <div className="space-y-6">
-            <AIDevAgent
-              apiKey={geminiApiKey}
-              onResult={handleResult}
-            />
+            <AIDevAgent apiKey={geminiApiKey} onResult={handleResult} />
           </div>
 
           {/* Results Viewer */}
@@ -159,9 +164,13 @@ const AIOrchestrationHub: React.FC<AIOrchestrationHubProps> = ({ onClose }) => {
                 <div className="p-4 bg-base-300 rounded-full w-fit mx-auto mb-4">
                   <CpuChipIcon className="w-12 h-12 text-base-content/50" />
                 </div>
-                <h3 className="text-xl font-semibold mb-2">Ready for AI Generation</h3>
+                <h3 className="text-xl font-semibold mb-2">
+                  Ready for AI Generation
+                </h3>
                 <p className="text-base-content/70">
-                  Describe what you want to create. KoStudy Server AI works without a user API key; BYOK is optional for personal limits and advanced features.
+                  Describe what you want to create. KoStudy Server AI works
+                  without a user API key; BYOK is optional for personal limits
+                  and advanced features.
                 </p>
               </div>
             )}
@@ -183,7 +192,7 @@ const AIOrchestrationHub: React.FC<AIOrchestrationHubProps> = ({ onClose }) => {
                   </button>
                 </div>
               </div>
-              
+
               <div className="p-6 overflow-y-auto max-h-96">
                 <div className="grid gap-4">
                   {resultHistory.map((result, index) => (
@@ -195,12 +204,17 @@ const AIOrchestrationHub: React.FC<AIOrchestrationHubProps> = ({ onClose }) => {
                       <div className="flex items-center justify-between">
                         <div>
                           <h4 className="font-semibold">
-                            {result.taskPlan?.description || `Generation ${index + 1}`}
+                            {result.taskPlan?.description ||
+                              `Generation ${index + 1}`}
                           </h4>
                           <p className="text-sm text-base-content/70">
-                            {result.generatedContent.textContent?.length || 0} text sections • 
-                            {result.generatedContent.images?.length || 0} images • 
-                            {result.generatedContent.htmlContent ? '1 app' : '0 apps'}
+                            {result.generatedContent.textContent?.length || 0}{' '}
+                            text sections •
+                            {result.generatedContent.images?.length || 0} images
+                            •
+                            {result.generatedContent.htmlContent
+                              ? '1 app'
+                              : '0 apps'}
                           </p>
                         </div>
                         <div className="text-xs text-base-content/60">

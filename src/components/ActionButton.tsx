@@ -22,10 +22,14 @@ export default function ActionButton({
   responsive = true,
 }: ActionButtonProps) {
   const variantClasses = {
-    primary: 'btn-primary text-white shadow-lg hover:shadow-xl transform hover:-translate-y-0.5',
-    secondary: 'btn-secondary text-white shadow-lg hover:shadow-xl transform hover:-translate-y-0.5',
-    accent: 'btn-accent text-white shadow-lg hover:shadow-xl transform hover:-translate-y-0.5',
-    error: 'btn-error text-white shadow-lg hover:shadow-xl transform hover:-translate-y-0.5',
+    primary:
+      'btn-primary text-white shadow-lg hover:shadow-xl transform hover:-translate-y-0.5',
+    secondary:
+      'btn-secondary text-white shadow-lg hover:shadow-xl transform hover:-translate-y-0.5',
+    accent:
+      'btn-accent text-white shadow-lg hover:shadow-xl transform hover:-translate-y-0.5',
+    error:
+      'btn-error text-white shadow-lg hover:shadow-xl transform hover:-translate-y-0.5',
     ghost: 'btn-ghost',
   };
   const sizeClasses = { sm: 'btn-sm', md: 'btn-md', lg: 'btn-lg' };
@@ -40,11 +44,16 @@ export default function ActionButton({
       className={`btn rounded-2xl border-2 border-b-4 font-bold ${variantClasses[variant]} ${sizeClasses[size]} ${disabled ? 'btn-disabled' : ''} ${className}`}
     >
       {icon ? (
-        <span aria-hidden="true" className={canCollapseToIcon ? 'sm:mr-2' : 'mr-2'}>
+        <span
+          aria-hidden="true"
+          className={canCollapseToIcon ? 'sm:mr-2' : 'mr-2'}
+        >
           {icon}
         </span>
       ) : null}
-      <span className={canCollapseToIcon ? 'hidden sm:inline' : undefined}>{label}</span>
+      <span className={canCollapseToIcon ? 'hidden sm:inline' : undefined}>
+        {label}
+      </span>
     </button>
   );
 }

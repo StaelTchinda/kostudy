@@ -1,5 +1,6 @@
 // The type of question, which will determine how it's rendered and graded.
-export type QuestionType = 'multiple-choice' | 'true-false' | 'fill-in-the-blank';
+export type QuestionType =
+  'multiple-choice' | 'true-false' | 'fill-in-the-blank';
 
 // Base interface with properties common to all question types.
 export interface QuestionBase {
@@ -33,4 +34,5 @@ export interface FillInTheBlankQuestion extends QuestionBase {
 }
 
 // A union of all possible question types.
-export type Question = MultipleChoiceQuestion | TrueFalseQuestion | FillInTheBlankQuestion;
+export type Question =
+  MultipleChoiceQuestion | TrueFalseQuestion | FillInTheBlankQuestion;

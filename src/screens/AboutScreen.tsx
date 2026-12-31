@@ -24,7 +24,9 @@ export default function AboutScreen() {
           </p>
 
           <div className="mt-8">
-            <h3 className="text-xl font-semibold mb-3">{t('aboutScreen.features')}</h3>
+            <h3 className="text-xl font-semibold mb-3">
+              {t('aboutScreen.features')}
+            </h3>
             <ul className="list-disc list-inside text-base-content/80 space-y-2">
               <li>{t('aboutScreen.feature1')}</li>
               <li>{t('aboutScreen.feature2')}</li>
@@ -35,7 +37,9 @@ export default function AboutScreen() {
           </div>
 
           <div className="mt-8">
-            <h3 className="text-xl font-semibold mb-3">{t('aboutScreen.contact')}</h3>
+            <h3 className="text-xl font-semibold mb-3">
+              {t('aboutScreen.contact')}
+            </h3>
             <p className="text-base-content/80">
               {t('aboutScreen.contactInfo')}
             </p>

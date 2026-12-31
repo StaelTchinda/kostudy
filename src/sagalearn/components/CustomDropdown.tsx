@@ -2,10 +2,10 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ChevronDownIcon } from './icons';
 
 interface DropdownOption {
-    id: string;
-    name: string;
-    description: string;
-    icon: React.FC;
+  id: string;
+  name: string;
+  description: string;
+  icon: React.FC;
 }
 
 interface CustomDropdownProps {
@@ -15,21 +15,32 @@ interface CustomDropdownProps {
   t?: (key: string) => string;
 }
 
-export const CustomDropdown: React.FC<CustomDropdownProps> = ({ options, selected, onSelect, t }) => {
+export const CustomDropdown: React.FC<CustomDropdownProps> = ({
+  options,
+  selected,
+  onSelect,
+  t,
+}) => {
   // Fallback function for translations
-  const translate = t || ((key: string) => {
-    const fallbacks: Record<string, string> = {
-      'sagaLearnScreen.adventureConfigurator.selectOption': 'Select an option...'
-    };
-    return fallbacks[key] || key;
-  });
+  const translate =
+    t ||
+    ((key: string) => {
+      const fallbacks: Record<string, string> = {
+        'sagaLearnScreen.adventureConfigurator.selectOption':
+          'Select an option...',
+      };
+      return fallbacks[key] || key;
+    });
 
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setIsOpen(false);
       }
     };
@@ -49,8 +60,12 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({ options, selecte
         className="w-full flex items-center justify-between p-4 bg-gray-800 border-2 border-gray-700 rounded-lg text-white text-left transition-colors hover:border-gray-600"
       >
         <div className="flex items-center">
-            {selected && selected.id !== 'none' && <selected.icon />}
-            <span className={selected && selected.id !== 'none' ? "ml-3" : ""}>{selected ? selected.name : translate('sagaLearnScreen.adventureConfigurator.selectOption')}</span>
+          {selected && selected.id !== 'none' && <selected.icon />}
+          <span className={selected && selected.id !== 'none' ? 'ml-3' : ''}>
+            {selected
+              ? selected.name
+              : translate('sagaLearnScreen.adventureConfigurator.selectOption')}
+          </span>
         </div>
         <ChevronDownIcon />
       </button>
@@ -66,8 +81,8 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({ options, selecte
               >
                 {option.id !== 'none' && <option.icon />}
                 <div className={option.id !== 'none' ? 'ml-3' : ''}>
-                    <p className="font-semibold text-white">{option.name}</p>
-                    <p className="text-sm text-gray-400">{option.description}</p>
+                  <p className="font-semibold text-white">{option.name}</p>
+                  <p className="text-sm text-gray-400">{option.description}</p>
                 </div>
               </li>
             ))}

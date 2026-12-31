@@ -13,7 +13,12 @@ export interface TaskPlan {
 
 export interface TaskStep {
   id: string;
-  type: 'text_generation' | 'image_generation' | 'app_generation' | 'review' | 'refinement';
+  type:
+    | 'text_generation'
+    | 'image_generation'
+    | 'app_generation'
+    | 'review'
+    | 'refinement';
   description: string;
   model: string;
   dependencies: string[];
@@ -53,7 +58,12 @@ export interface OrchestrationResult {
 export interface ConversationTurn {
   id: string;
   timestamp: Date;
-  type: 'user_request' | 'agent_analysis' | 'agent_question' | 'user_response' | 'agent_action';
+  type:
+    | 'user_request'
+    | 'agent_analysis'
+    | 'agent_question'
+    | 'user_response'
+    | 'agent_action';
   content: string;
   metadata?: any;
 }
@@ -81,7 +91,9 @@ export class AIOrchestrator {
     this.genAI = new GoogleGenAI({ apiKey });
   }
 
-  async orchestrateGeneration(request: GenerationRequest): Promise<OrchestrationResult> {
+  async orchestrateGeneration(
+    request: GenerationRequest,
+  ): Promise<OrchestrationResult> {
     let attempt = 1;
     let lastError: string | null = null;
 
@@ -89,7 +101,7 @@ export class AIOrchestrator {
       try {
         this.addConversationTurn({
           type: 'agent_analysis',
-          content: `Starting generation attempt ${attempt}/${this.MAX_RETRY_ATTEMPTS}`
+          content: `Starting generation attempt ${attempt}/${this.MAX_RETRY_ATTEMPTS}`,
         });
 
         // Step 1: Analyze the request and create a task plan
@@ -97,19 +109,29 @@ export class AIOrchestrator {
         this.currentTaskPlan = taskPlan;
 
         // Step 2: Execute the task plan with agentic behavior
-        const result = await this.executeTaskPlanWithRetry(taskPlan, request, attempt);
+        const result = await this.executeTaskPlanWithRetry(
+          taskPlan,
+          request,
+          attempt,
+        );
 
         // Step 3: Agentic self-review and quality assessment
         if (this.AUTO_REVIEW_ENABLED) {
-          const qualityAssessment = await this.performQualityReview(result, request);
-          
-          if (qualityAssessment.approved || attempt === this.MAX_RETRY_ATTEMPTS) {
+          const qualityAssessment = await this.performQualityReview(
+            result,
+            request,
+          );
+
+          if (
+            qualityAssessment.approved ||
+            attempt === this.MAX_RETRY_ATTEMPTS
+          ) {
             // Accept the result or force completion on final attempt
             this.addConversationTurn({
               type: 'agent_action',
               content: qualityAssessment.approved
                 ? `✅ Quality review passed (Score: ${qualityAssessment.score}). Generation complete!`
-                : `⚠️ Final attempt reached. Delivering best available result (Score: ${qualityAssessment.score}).`
+                : `⚠️ Final attempt reached. Delivering best available result (Score: ${qualityAssessment.score}).`,
             });
 
             return {
@@ -122,20 +144,23 @@ export class AIOrchestrator {
                   qualityScore: qualityAssessment.score,
                   attempts: attempt,
                   finalAttempt: attempt === this.MAX_RETRY_ATTEMPTS,
-                  reviewComments: qualityAssessment.feedback
-                }
+                  reviewComments: qualityAssessment.feedback,
+                },
               },
-              conversationHistory: this.conversationHistory
+              conversationHistory: this.conversationHistory,
             };
           } else {
             // Quality review failed, retry with improvements
             this.addConversationTurn({
               type: 'agent_analysis',
-              content: `❌ Quality review failed (Score: ${qualityAssessment.score}). Issues: ${qualityAssessment.feedback}. Retrying with improvements...`
+              content: `❌ Quality review failed (Score: ${qualityAssessment.score}). Issues: ${qualityAssessment.feedback}. Retrying with improvements...`,
             });
-            
+
             // Update request with improvement suggestions
-            request = this.incorporateImprovements(request, qualityAssessment.suggestions);
+            request = this.incorporateImprovements(
+              request,
+              qualityAssessment.suggestions,
+            );
             attempt++;
             continue;
           }
@@ -145,17 +170,16 @@ export class AIOrchestrator {
             success: true,
             taskPlan,
             generatedContent: result,
-            conversationHistory: this.conversationHistory
+            conversationHistory: this.conversationHistory,
           };
         }
-
       } catch (error) {
         lastError = error instanceof Error ? error.message : 'Unknown error';
         this.addConversationTurn({
           type: 'agent_analysis',
-          content: `❌ Attempt ${attempt} failed: ${lastError}`
+          content: `❌ Attempt ${attempt} failed: ${lastError}`,
         });
-        
+
         if (attempt === this.MAX_RETRY_ATTEMPTS) {
           // Final attempt failed
           return {
@@ -164,17 +188,17 @@ export class AIOrchestrator {
             generatedContent: {
               metadata: {
                 attempts: attempt,
-                finalError: lastError
-              }
+                finalError: lastError,
+              },
             },
             conversationHistory: this.conversationHistory,
-            error: `Failed after ${this.MAX_RETRY_ATTEMPTS} attempts. Last error: ${lastError}`
+            error: `Failed after ${this.MAX_RETRY_ATTEMPTS} attempts. Last error: ${lastError}`,
           };
         }
-        
+
         attempt++;
         // Brief delay before retry
-        await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
       }
     }
 
@@ -184,48 +208,54 @@ export class AIOrchestrator {
       taskPlan: this.currentTaskPlan!,
       generatedContent: {},
       conversationHistory: this.conversationHistory,
-      error: 'Maximum retry attempts exceeded'
+      error: 'Maximum retry attempts exceeded',
     };
   }
 
   private async createTaskPlan(request: GenerationRequest): Promise<TaskPlan> {
     const planningPrompt = this.buildPlanningPrompt(request);
-    
+
     this.addConversationTurn({
       type: 'agent_analysis',
-      content: 'Analyzing your request and creating an optimal task plan...'
+      content: 'Analyzing your request and creating an optimal task plan...',
     });
 
     const result = await this.genAI.models.generateContent({
       model: this.MODELS.PLANNER,
-      contents: [{ parts: [{ text: planningPrompt }] }]
+      contents: [{ parts: [{ text: planningPrompt }] }],
     });
 
     const planText = result.text || '';
     const taskPlan = this.parsePlanFromResponse(planText, request);
-    
+
     this.addConversationTurn({
       type: 'agent_analysis',
-      content: `Created task plan with ${taskPlan.steps.length} steps. Estimated complexity: ${taskPlan.complexity}`
+      content: `Created task plan with ${taskPlan.steps.length} steps. Estimated complexity: ${taskPlan.complexity}`,
     });
 
     return taskPlan;
   }
 
-  private async executeTaskPlan(taskPlan: TaskPlan, request: GenerationRequest): Promise<any> {
+  private async executeTaskPlan(
+    taskPlan: TaskPlan,
+    request: GenerationRequest,
+  ): Promise<any> {
     const results: any = {
       htmlContent: '',
       images: [],
       textContent: [],
-      metadata: {}
+      metadata: {},
     };
 
     // Execute steps in dependency order
     for (const step of taskPlan.steps) {
       await this.executeStep(step, request, results);
-      
+
       // After each step, potentially ask for user feedback
-      if (step.type === 'review' || (step.status === 'completed' && taskPlan.complexity === 'complex')) {
+      if (
+        step.type === 'review' ||
+        (step.status === 'completed' && taskPlan.complexity === 'complex')
+      ) {
         await this.requestUserFeedback(step, results);
       }
     }
@@ -233,12 +263,16 @@ export class AIOrchestrator {
     return results;
   }
 
-  private async executeStep(step: TaskStep, request: GenerationRequest, results: any): Promise<void> {
+  private async executeStep(
+    step: TaskStep,
+    request: GenerationRequest,
+    results: any,
+  ): Promise<void> {
     step.status = 'in_progress';
-    
+
     this.addConversationTurn({
       type: 'agent_action',
-      content: `Executing: ${step.description}`
+      content: `Executing: ${step.description}`,
     });
 
     try {
@@ -247,55 +281,66 @@ export class AIOrchestrator {
           step.result = await this.generateText(step, request, results);
           results.textContent.push(step.result);
           break;
-          
+
         case 'image_generation':
           step.result = await this.generateImages(step, request, results);
           results.images.push(...step.result);
           break;
-          
+
         case 'app_generation':
           step.result = await this.generateApp(step, request, results);
           results.htmlContent = step.result;
           break;
-          
+
         case 'review':
           step.result = await this.reviewContent(step, request, results);
           break;
-          
+
         case 'refinement':
           await this.refineContent(step, request, results);
           break;
       }
-      
+
       step.status = 'completed';
-      
+
       this.addConversationTurn({
         type: 'agent_action',
-        content: `✅ Completed: ${step.description}`
+        content: `✅ Completed: ${step.description}`,
       });
-      
     } catch (error) {
       step.status = 'failed';
       this.addConversationTurn({
         type: 'agent_action',
-        content: `❌ Failed: ${step.description} - ${error}`
+        content: `❌ Failed: ${step.description} - ${error}`,
       });
     }
   }
 
-  private async generateText(step: TaskStep, request: GenerationRequest, results: any): Promise<string> {
+  private async generateText(
+    step: TaskStep,
+    request: GenerationRequest,
+    results: any,
+  ): Promise<string> {
     const prompt = this.buildTextGenerationPrompt(step, request, results);
-    
+
     const result = await this.genAI.models.generateContent({
       model: this.MODELS.TEXT_GENERATOR,
-      contents: [{ parts: [{ text: prompt }] }]
+      contents: [{ parts: [{ text: prompt }] }],
     });
 
     return result.text || '';
   }
 
-  private async generateImages(step: TaskStep, request: GenerationRequest, results: any): Promise<string[]> {
-    const imagePrompts = this.buildImageGenerationPrompts(step, request, results);
+  private async generateImages(
+    step: TaskStep,
+    request: GenerationRequest,
+    results: any,
+  ): Promise<string[]> {
+    const imagePrompts = this.buildImageGenerationPrompts(
+      step,
+      request,
+      results,
+    );
     const images: string[] = [];
 
     for (const imagePrompt of imagePrompts) {
@@ -308,42 +353,54 @@ export class AIOrchestrator {
     return images;
   }
 
-  private async generateApp(step: TaskStep, request: GenerationRequest, results: any): Promise<string> {
+  private async generateApp(
+    step: TaskStep,
+    request: GenerationRequest,
+    results: any,
+  ): Promise<string> {
     const prompt = this.buildAppGenerationPrompt(step, request, results);
-    
+
     const result = await this.genAI.models.generateContent({
       model: this.MODELS.APP_GENERATOR,
-      contents: [{ parts: [{ text: prompt }] }]
+      contents: [{ parts: [{ text: prompt }] }],
     });
 
     return this.extractHTMLFromResponse(result.text || '');
   }
 
-  private async reviewContent(step: TaskStep, request: GenerationRequest, results: any): Promise<any> {
+  private async reviewContent(
+    step: TaskStep,
+    request: GenerationRequest,
+    results: any,
+  ): Promise<any> {
     const reviewPrompt = this.buildReviewPrompt(step, request, results);
-    
+
     const result = await this.genAI.models.generateContent({
       model: this.MODELS.REVIEWER,
-      contents: [{ parts: [{ text: reviewPrompt }] }]
+      contents: [{ parts: [{ text: reviewPrompt }] }],
     });
 
     const review = result.text || '';
-    
+
     this.addConversationTurn({
       type: 'agent_analysis',
-      content: `Review completed: ${review}`
+      content: `Review completed: ${review}`,
     });
 
     return { review, suggestions: this.extractSuggestions(review) };
   }
 
-  private async refineContent(step: TaskStep, request: GenerationRequest, results: any): Promise<void> {
+  private async refineContent(
+    step: TaskStep,
+    request: GenerationRequest,
+    results: any,
+  ): Promise<void> {
     // Implementation for content refinement based on review feedback
     const refinementPrompt = this.buildRefinementPrompt(step, request, results);
-    
+
     const result = await this.genAI.models.generateContent({
       model: this.MODELS.APP_GENERATOR,
-      contents: [{ parts: [{ text: refinementPrompt }] }]
+      contents: [{ parts: [{ text: refinementPrompt }] }],
     });
 
     // Update the results with refined content
@@ -390,7 +447,11 @@ Respond with a structured plan including:
 Focus on creating cohesive, educational content that combines text, visuals, and interactivity seamlessly.`;
   }
 
-  private buildTextGenerationPrompt(step: TaskStep, request: GenerationRequest, results: any): string {
+  private buildTextGenerationPrompt(
+    step: TaskStep,
+    request: GenerationRequest,
+    results: any,
+  ): string {
     return `Generate high-quality educational text content for: ${step.description}
 
 CONTEXT:
@@ -412,27 +473,37 @@ REQUIREMENTS:
 Generate comprehensive, well-structured text content that will work seamlessly with visual and interactive elements.`;
   }
 
-  private buildImageGenerationPrompts(step: TaskStep, request: GenerationRequest, results: any): string[] {
+  private buildImageGenerationPrompts(
+    step: TaskStep,
+    request: GenerationRequest,
+    results: any,
+  ): string[] {
     // Analyze the text content and request to determine what images are needed
     const textContent = results.textContent?.join(' ') || '';
     const basePrompt = `Educational illustration for: ${request.userPrompt}`;
-    
+
     // Generate multiple image prompts based on content analysis and existing text
     const prompts = [
       `${basePrompt}, style: ${request.preferences?.style || 'educational'}, high quality, clear, informative`,
       `Diagram or infographic related to: ${step.description}, educational style, clean design`,
-      `Visual aid for learning about: ${request.context?.categories?.join(', ') || 'the topic'}, engaging and clear`
+      `Visual aid for learning about: ${request.context?.categories?.join(', ') || 'the topic'}, engaging and clear`,
     ];
 
     // If we have text content, create more contextual image prompts
     if (textContent.length > 50) {
-      prompts.push(`Illustration that complements this content: ${textContent.substring(0, 200)}...`);
+      prompts.push(
+        `Illustration that complements this content: ${textContent.substring(0, 200)}...`,
+      );
     }
 
     return prompts.slice(0, request.preferences?.includeImages ? 3 : 1);
   }
 
-  private buildAppGenerationPrompt(step: TaskStep, request: GenerationRequest, results: any): string {
+  private buildAppGenerationPrompt(
+    step: TaskStep,
+    request: GenerationRequest,
+    results: any,
+  ): string {
     const textContent = results.textContent?.join('\n\n') || '';
     const imageCount = results.images?.length || 0;
 
@@ -473,7 +544,11 @@ INTEGRATION FEATURES:
 Create an exceptional educational experience that combines text, visuals, and interactivity into a cohesive, engaging application.`;
   }
 
-  private buildReviewPrompt(step: TaskStep, request: GenerationRequest, results: any): string {
+  private buildReviewPrompt(
+    step: TaskStep,
+    request: GenerationRequest,
+    results: any,
+  ): string {
     return `Review the generated content for quality, coherence, and educational effectiveness.
 
 ORIGINAL REQUEST: ${request.userPrompt}
@@ -495,9 +570,13 @@ REVIEW CRITERIA:
 Provide a comprehensive review with specific suggestions for improvement.`;
   }
 
-  private buildRefinementPrompt(step: TaskStep, request: GenerationRequest, results: any): string {
+  private buildRefinementPrompt(
+    step: TaskStep,
+    request: GenerationRequest,
+    results: any,
+  ): string {
     const reviewData = step.result || {};
-    
+
     return `Refine and improve the generated content based on the review feedback.
 
 ORIGINAL REQUEST: ${request.userPrompt}
@@ -522,16 +601,22 @@ REFINEMENT INSTRUCTIONS:
 Generate the improved version of the content.`;
   }
 
-  private async requestUserFeedback(step: TaskStep, results: any): Promise<void> {
+  private async requestUserFeedback(
+    step: TaskStep,
+    results: any,
+  ): Promise<void> {
     // This would trigger a UI component to ask for user feedback
     this.addConversationTurn({
       type: 'agent_question',
       content: `I've completed "${step.description}". Would you like to review the results and provide feedback before I continue?`,
-      metadata: { step: step.id, results: results }
+      metadata: { step: step.id, results: results },
     });
   }
 
-  private parsePlanFromResponse(planText: string, request: GenerationRequest): TaskPlan {
+  private parsePlanFromResponse(
+    planText: string,
+    request: GenerationRequest,
+  ): TaskPlan {
     // Parse the AI response to create a structured task plan
     // Note: planText contains the AI's planning response which could be used for more sophisticated parsing
     const steps: TaskStep[] = [];
@@ -541,16 +626,20 @@ Generate the improved version of the content.`;
     const hasComplexPlanning = planText.length > 100; // Simple heuristic
 
     // Always start with text generation if content is needed
-    if (request.userPrompt.toLowerCase().includes('content') ||
-        request.userPrompt.toLowerCase().includes('text') ||
-        request.userPrompt.toLowerCase().includes('explanation')) {
+    if (
+      request.userPrompt.toLowerCase().includes('content') ||
+      request.userPrompt.toLowerCase().includes('text') ||
+      request.userPrompt.toLowerCase().includes('explanation')
+    ) {
       steps.push({
         id: `step_${stepId++}`,
         type: 'text_generation',
-        description: hasComplexPlanning ? 'Generate comprehensive educational text content' : 'Generate educational text content',
+        description: hasComplexPlanning
+          ? 'Generate comprehensive educational text content'
+          : 'Generate educational text content',
         model: this.MODELS.TEXT_GENERATOR,
         dependencies: [],
-        status: 'pending'
+        status: 'pending',
       });
     }
 
@@ -562,7 +651,7 @@ Generate the improved version of the content.`;
         description: 'Generate educational illustrations',
         model: this.MODELS.IMAGE_GENERATOR,
         dependencies: steps.length > 0 ? [steps[0].id] : [],
-        status: 'pending'
+        status: 'pending',
       });
     }
 
@@ -572,8 +661,8 @@ Generate the improved version of the content.`;
       type: 'app_generation',
       description: 'Create interactive web application',
       model: this.MODELS.APP_GENERATOR,
-      dependencies: steps.map(s => s.id),
-      status: 'pending'
+      dependencies: steps.map((s) => s.id),
+      status: 'pending',
     });
 
     // Add review step for complex requests
@@ -585,7 +674,7 @@ Generate the improved version of the content.`;
         description: 'Review and analyze generated content',
         model: this.MODELS.REVIEWER,
         dependencies: [steps[steps.length - 1].id],
-        status: 'pending'
+        status: 'pending',
       });
 
       steps.push({
@@ -594,7 +683,7 @@ Generate the improved version of the content.`;
         description: 'Refine content based on review',
         model: this.MODELS.APP_GENERATOR,
         dependencies: [steps[steps.length - 1].id],
-        status: 'pending'
+        status: 'pending',
       });
     }
 
@@ -603,17 +692,21 @@ Generate the improved version of the content.`;
       description: `Multi-modal content generation for: ${request.userPrompt}`,
       steps,
       estimatedTime: steps.length * 30, // 30 seconds per step estimate
-      complexity
+      complexity,
     };
   }
 
-  private determineComplexity(request: GenerationRequest): 'simple' | 'medium' | 'complex' {
+  private determineComplexity(
+    request: GenerationRequest,
+  ): 'simple' | 'medium' | 'complex' {
     let score = 0;
-    
+
     if (request.preferences?.includeImages) score += 1;
     if (request.preferences?.includeInteractivity) score += 2;
-    if (request.context?.categories && request.context.categories.length > 2) score += 1;
-    if (request.context?.mistakes && request.context.mistakes.length > 0) score += 1;
+    if (request.context?.categories && request.context.categories.length > 2)
+      score += 1;
+    if (request.context?.mistakes && request.context.mistakes.length > 0)
+      score += 1;
     if (request.userPrompt.length > 100) score += 1;
 
     if (score <= 2) return 'simple';
@@ -623,19 +716,19 @@ Generate the improved version of the content.`;
 
   private async createImagePlaceholder(prompt: string): Promise<string> {
     // Create a sophisticated placeholder that represents the image generation
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       const canvas = document.createElement('canvas');
       canvas.width = 512;
       canvas.height = 512;
       const ctx = canvas.getContext('2d')!;
-      
+
       // Create a gradient background
       const gradient = ctx.createLinearGradient(0, 0, 512, 512);
       gradient.addColorStop(0, '#4f46e5');
       gradient.addColorStop(1, '#7c3aed');
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, 512, 512);
-      
+
       // Add text
       ctx.fillStyle = 'white';
       ctx.font = 'bold 16px Arial';
@@ -644,7 +737,7 @@ Generate the improved version of the content.`;
       ctx.font = '12px Arial';
       ctx.fillText('Imagen Model', 256, 260);
       ctx.fillText(prompt.substring(0, 40) + '...', 256, 280);
-      
+
       setTimeout(() => resolve(canvas.toDataURL()), 500);
     });
   }
@@ -670,21 +763,27 @@ Generate the improved version of the content.`;
     // Extract actionable suggestions from review text
     const suggestions: string[] = [];
     const lines = review.split('\n');
-    
+
     for (const line of lines) {
-      if (line.includes('suggest') || line.includes('improve') || line.includes('consider')) {
+      if (
+        line.includes('suggest') ||
+        line.includes('improve') ||
+        line.includes('consider')
+      ) {
         suggestions.push(line.trim());
       }
     }
-    
+
     return suggestions;
   }
 
-  private addConversationTurn(turn: Omit<ConversationTurn, 'id' | 'timestamp'>): void {
+  private addConversationTurn(
+    turn: Omit<ConversationTurn, 'id' | 'timestamp'>,
+  ): void {
     this.conversationHistory.push({
       id: `turn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
       timestamp: new Date(),
-      ...turn
+      ...turn,
     });
   }
 
@@ -700,7 +799,7 @@ Generate the improved version of the content.`;
   public async respondToUserFeedback(feedback: string): Promise<void> {
     this.addConversationTurn({
       type: 'user_response',
-      content: feedback
+      content: feedback,
     });
 
     // Process the feedback and potentially modify the current task plan
@@ -713,25 +812,33 @@ Generate the improved version of the content.`;
     // Analyze feedback and adjust the task plan accordingly
     this.addConversationTurn({
       type: 'agent_analysis',
-      content: `Analyzing your feedback and adjusting the approach: ${feedback}`
+      content: `Analyzing your feedback and adjusting the approach: ${feedback}`,
     });
 
     // Implementation would analyze feedback and modify task execution
   }
 
-  private async executeTaskPlanWithRetry(taskPlan: TaskPlan, request: GenerationRequest, attempt: number): Promise<any> {
+  private async executeTaskPlanWithRetry(
+    taskPlan: TaskPlan,
+    request: GenerationRequest,
+    attempt: number,
+  ): Promise<any> {
     // Add attempt-specific improvements to the execution
     const enhancedRequest = {
       ...request,
-      userPrompt: attempt > 1
-        ? `${request.userPrompt}\n\n[RETRY ATTEMPT ${attempt}: Focus on quality and completeness based on previous feedback]`
-        : request.userPrompt
+      userPrompt:
+        attempt > 1
+          ? `${request.userPrompt}\n\n[RETRY ATTEMPT ${attempt}: Focus on quality and completeness based on previous feedback]`
+          : request.userPrompt,
     };
 
     return await this.executeTaskPlan(taskPlan, enhancedRequest);
   }
 
-  private async performQualityReview(result: any, originalRequest: GenerationRequest): Promise<{
+  private async performQualityReview(
+    result: any,
+    originalRequest: GenerationRequest,
+  ): Promise<{
     approved: boolean;
     score: number;
     feedback: string;
@@ -765,19 +872,20 @@ Generate the improved version of the content.`;
     try {
       const reviewResult = await this.genAI.models.generateContent({
         model: this.MODELS.REVIEWER,
-        contents: [{ parts: [{ text: reviewPrompt }] }]
+        contents: [{ parts: [{ text: reviewPrompt }] }],
       });
       const reviewText = reviewResult.text || '';
-      
+
       // Parse JSON response
       const jsonMatch = reviewText.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         const assessment = JSON.parse(jsonMatch[0]);
         return {
-          approved: assessment.score >= this.QUALITY_THRESHOLD && assessment.approved,
+          approved:
+            assessment.score >= this.QUALITY_THRESHOLD && assessment.approved,
           score: assessment.score,
           feedback: assessment.feedback,
-          suggestions: assessment.suggestions || []
+          suggestions: assessment.suggestions || [],
         };
       }
     } catch (error) {
@@ -785,22 +893,28 @@ Generate the improved version of the content.`;
     }
 
     // Fallback assessment - be more conservative on retries
-    const fallbackScore = result.textContent?.length > 0 && result.htmlContent ? 0.8 : 0.6;
+    const fallbackScore =
+      result.textContent?.length > 0 && result.htmlContent ? 0.8 : 0.6;
     return {
       approved: fallbackScore >= this.QUALITY_THRESHOLD,
       score: fallbackScore,
       feedback: 'Quality review completed with basic validation',
-      suggestions: result.htmlContent ? [] : ['Add interactive elements', 'Improve content structure']
+      suggestions: result.htmlContent
+        ? []
+        : ['Add interactive elements', 'Improve content structure'],
     };
   }
 
-  private incorporateImprovements(request: GenerationRequest, suggestions: string[]): GenerationRequest {
+  private incorporateImprovements(
+    request: GenerationRequest,
+    suggestions: string[],
+  ): GenerationRequest {
     if (suggestions.length === 0) return request;
 
     const improvementText = suggestions.join('. ');
     return {
       ...request,
-      userPrompt: `${request.userPrompt}\n\nIMPROVEMENT FOCUS: ${improvementText}. Please address these specific areas for better quality.`
+      userPrompt: `${request.userPrompt}\n\nIMPROVEMENT FOCUS: ${improvementText}. Please address these specific areas for better quality.`,
     };
   }
 }

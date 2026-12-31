@@ -6,12 +6,16 @@ import { FreeExplorationUI } from './components/FreeExplorationUI';
 import { ContinuePrompt } from './components/ContinuePrompt';
 import { GameModeSelector } from './components/GameModeSelector';
 import { AdventureConfigurator } from './components/AdventureConfigurator';
-import { QuizAdventureEngine, FreeExplorationEngine } from './services/geminiService';
+import {
+  QuizAdventureEngine,
+  FreeExplorationEngine,
+} from './services/geminiService';
 import { Spinner } from './components/icons';
 
 const SAVE_KEY = 'freeExplorationSave';
 
-type AppStep = 'mode_selection' | 'continue_prompt' | 'adventure_config' | 'playing';
+type AppStep =
+  'mode_selection' | 'continue_prompt' | 'adventure_config' | 'playing';
 
 interface GameConfig {
   worldTheme: string;
@@ -23,7 +27,9 @@ interface GameConfig {
 const App: React.FC = () => {
   const [appStep, setAppStep] = useState<AppStep>('mode_selection');
   const [gameMode, setGameMode] = useState<GameMode | null>(null);
-  const [gameEngine, setGameEngine] = useState<QuizAdventureEngine | FreeExplorationEngine | null>(null);
+  const [gameEngine, setGameEngine] = useState<
+    QuizAdventureEngine | FreeExplorationEngine | null
+  >(null);
   const [currentScene, setCurrentScene] = useState<Scene | null>(null);
   const [worldState, setWorldState] = useState<Partial<WorldState>>({});
   const [loading, setLoading] = useState(false);
@@ -57,21 +63,26 @@ const App: React.FC = () => {
     }
   };
 
-  const updateGameState = (scene: Scene, engine: QuizAdventureEngine | FreeExplorationEngine) => {
-      setCurrentScene(scene);
-      // @ts-ignore
-      const newWorldState = engine.worldState;
-      setWorldState(newWorldState);
+  const updateGameState = (
+    scene: Scene,
+    engine: QuizAdventureEngine | FreeExplorationEngine,
+  ) => {
+    setCurrentScene(scene);
+    // @ts-ignore
+    const newWorldState = engine.worldState;
+    setWorldState(newWorldState);
 
-      if (gameMode === GameMode.FREE_EXPLORATION) {
-          try {
-            const stateToSave = (engine as FreeExplorationEngine).getStateForSaving(scene);
-            localStorage.setItem(SAVE_KEY, JSON.stringify(stateToSave));
-          } catch (e) {
-            console.error("Failed to save game state:", e);
-          }
+    if (gameMode === GameMode.FREE_EXPLORATION) {
+      try {
+        const stateToSave = (engine as FreeExplorationEngine).getStateForSaving(
+          scene,
+        );
+        localStorage.setItem(SAVE_KEY, JSON.stringify(stateToSave));
+      } catch (e) {
+        console.error('Failed to save game state:', e);
       }
-  }
+    }
+  };
 
   const handleApiKeySubmit = () => {
     if (apiKey) {
@@ -81,56 +92,71 @@ const App: React.FC = () => {
   };
 
   const handleInitializationError = (e: any) => {
-    console.error("Initialization failed:", e);
-    setError("Failed to start the adventure. The ancient spirits might be displeased. Please check your API key and try again.");
+    console.error('Initialization failed:', e);
+    setError(
+      'Failed to start the adventure. The ancient spirits might be displeased. Please check your API key and try again.',
+    );
     setAppStep('mode_selection');
-  }
+  };
 
-  const startAdventure = useCallback(async (config: GameConfig) => {
-    setLoading(true);
-    setError(null);
-    setCurrentScene(null);
-    setAppStep('playing');
+  const startAdventure = useCallback(
+    async (config: GameConfig) => {
+      setLoading(true);
+      setError(null);
+      setCurrentScene(null);
+      setAppStep('playing');
 
-    try {
-      if (gameMode === GameMode.QUIZ_ADVENTURE) {
-        const engine = new QuizAdventureEngine(apiKey);
-        setGameEngine(engine);
-        const initialScene = await engine.initializeMission(config.worldTheme, config.questions!, config.heroDescription);
-        updateGameState(initialScene, engine);
-      } else if (gameMode === GameMode.FREE_EXPLORATION) {
-        if (localStorage.getItem(SAVE_KEY)) {
+      try {
+        if (gameMode === GameMode.QUIZ_ADVENTURE) {
+          const engine = new QuizAdventureEngine(apiKey);
+          setGameEngine(engine);
+          const initialScene = await engine.initializeMission(
+            config.worldTheme,
+            config.questions!,
+            config.heroDescription,
+          );
+          updateGameState(initialScene, engine);
+        } else if (gameMode === GameMode.FREE_EXPLORATION) {
+          if (localStorage.getItem(SAVE_KEY)) {
             localStorage.removeItem(SAVE_KEY);
+          }
+          const engine = new FreeExplorationEngine(apiKey);
+          setGameEngine(engine);
+          const initialScene = await engine.initializeWorld(
+            config.worldTheme,
+            config.heroDescription,
+            config.learningTopic,
+          );
+          updateGameState(initialScene, engine);
         }
-        const engine = new FreeExplorationEngine(apiKey);
-        setGameEngine(engine);
-        const initialScene = await engine.initializeWorld(config.worldTheme, config.heroDescription, config.learningTopic);
-        updateGameState(initialScene, engine);
+      } catch (e) {
+        handleInitializationError(e);
+      } finally {
+        setLoading(false);
       }
-    } catch (e) {
-      handleInitializationError(e);
-    } finally {
-      setLoading(false);
-    }
-  }, [gameMode]);
+    },
+    [gameMode],
+  );
 
   const handleContinue = () => {
     setLoading(true);
     setGameMode(GameMode.FREE_EXPLORATION);
     setAppStep('playing');
     try {
-        const savedData = JSON.parse(localStorage.getItem(SAVE_KEY)!);
-        const engine = new FreeExplorationEngine(apiKey);
-        const loadedScene = engine.loadState(savedData);
-        setGameEngine(engine);
-        updateGameState(loadedScene, engine);
+      const savedData = JSON.parse(localStorage.getItem(SAVE_KEY)!);
+      const engine = new FreeExplorationEngine(apiKey);
+      const loadedScene = engine.loadState(savedData);
+      setGameEngine(engine);
+      updateGameState(loadedScene, engine);
     } catch (e) {
-        console.error("Failed to load saved game:", e);
-        setError("Your saved adventure seems corrupted. We have to start a new one.");
-        localStorage.removeItem(SAVE_KEY);
-        setAppStep('adventure_config');
+      console.error('Failed to load saved game:', e);
+      setError(
+        'Your saved adventure seems corrupted. We have to start a new one.',
+      );
+      localStorage.removeItem(SAVE_KEY);
+      setAppStep('adventure_config');
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
   };
 
@@ -146,7 +172,7 @@ const App: React.FC = () => {
     setGameEngine(null);
     setWorldState({});
     setAppStep('mode_selection');
-  }
+  };
 
   const renderContent = () => {
     if (showApiKeyInput) {
@@ -154,7 +180,8 @@ const App: React.FC = () => {
         <div className="flex flex-col items-center justify-center min-h-screen text-center text-white p-4 font-sans">
           <h2 className="text-2xl font-bold mb-4">API Key Required</h2>
           <p className="text-gray-300 max-w-md mb-6">
-            Please enter your Gemini API key to use SagaLearn. You can get a free API key from the Google AI Studio.
+            Please enter your Gemini API key to use SagaLearn. You can get a
+            free API key from the Google AI Studio.
           </p>
           <div className="w-full max-w-md">
             <input
@@ -178,26 +205,42 @@ const App: React.FC = () => {
 
     if (error) {
       return (
-          <div className="flex flex-col items-center justify-center min-h-screen text-center text-white p-4 font-sans">
-              <h2 className="text-2xl font-bold text-red-500 mb-4">An Error Occurred</h2>
-              <p className="text-red-300 max-w-md">{error}</p>
-               <button onClick={resetToStart} className="mt-6 bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg">
-                  Back to Start
-              </button>
-          </div>
+        <div className="flex flex-col items-center justify-center min-h-screen text-center text-white p-4 font-sans">
+          <h2 className="text-2xl font-bold text-red-500 mb-4">
+            An Error Occurred
+          </h2>
+          <p className="text-red-300 max-w-md">{error}</p>
+          <button
+            onClick={resetToStart}
+            className="mt-6 bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg"
+          >
+            Back to Start
+          </button>
+        </div>
       );
     }
 
-    switch(appStep) {
+    switch (appStep) {
       case 'mode_selection':
         return <GameModeSelector onSelect={handleModeSelect} />;
 
       case 'continue_prompt':
-        return <ContinuePrompt onContinue={handleContinue} onStartOver={handleStartOver} />;
-      
+        return (
+          <ContinuePrompt
+            onContinue={handleContinue}
+            onStartOver={handleStartOver}
+          />
+        );
+
       case 'adventure_config':
-        return <AdventureConfigurator mode={gameMode!} onStart={startAdventure} loading={loading} />;
-      
+        return (
+          <AdventureConfigurator
+            mode={gameMode!}
+            onStart={startAdventure}
+            loading={loading}
+          />
+        );
+
       case 'playing':
         if (loading && !currentScene) {
           return (
@@ -208,31 +251,58 @@ const App: React.FC = () => {
           );
         }
         if (currentScene && gameEngine) {
-            const handleSceneUpdate = (scene: Scene) => updateGameState(scene, gameEngine);
-            if (gameMode === GameMode.QUIZ_ADVENTURE) {
-                return <QuizAdventureUI scene={currentScene} engine={gameEngine as QuizAdventureEngine} onSceneUpdate={handleSceneUpdate} loading={loading} setLoading={setLoading} worldState={worldState} resetToStart={resetToStart}/>;
-            }
-            if (gameMode === GameMode.FREE_EXPLORATION) {
-                return <FreeExplorationUI scene={currentScene} engine={gameEngine as FreeExplorationEngine} onSceneUpdate={handleSceneUpdate} loading={loading} setLoading={setLoading} worldState={worldState} />;
-            }
+          const handleSceneUpdate = (scene: Scene) =>
+            updateGameState(scene, gameEngine);
+          if (gameMode === GameMode.QUIZ_ADVENTURE) {
+            return (
+              <QuizAdventureUI
+                scene={currentScene}
+                engine={gameEngine as QuizAdventureEngine}
+                onSceneUpdate={handleSceneUpdate}
+                loading={loading}
+                setLoading={setLoading}
+                worldState={worldState}
+                resetToStart={resetToStart}
+              />
+            );
+          }
+          if (gameMode === GameMode.FREE_EXPLORATION) {
+            return (
+              <FreeExplorationUI
+                scene={currentScene}
+                engine={gameEngine as FreeExplorationEngine}
+                onSceneUpdate={handleSceneUpdate}
+                loading={loading}
+                setLoading={setLoading}
+                worldState={worldState}
+              />
+            );
+          }
         }
-        return null; 
-      
+        return null;
+
       default:
-        return <button onClick={resetToStart} className="font-sans">Return to Start</button>;
+        return (
+          <button onClick={resetToStart} className="font-sans">
+            Return to Start
+          </button>
+        );
     }
   };
 
   return (
     <div className="min-h-screen bg-gray-900 text-white font-serif">
       <header className="py-3 bg-gray-800/30 text-center relative z-40 backdrop-blur-sm font-sans">
-              <h1 className="text-2xl font-bold tracking-wider text-white" role="button" onClick={resetToStart} style={{ cursor: 'pointer' }}>
-                  SagaLearn
-              </h1>
-            </header>
-      <main>
-        {renderContent()}
-      </main>
+        <h1
+          className="text-2xl font-bold tracking-wider text-white"
+          role="button"
+          onClick={resetToStart}
+          style={{ cursor: 'pointer' }}
+        >
+          SagaLearn
+        </h1>
+      </header>
+      <main>{renderContent()}</main>
     </div>
   );
 };

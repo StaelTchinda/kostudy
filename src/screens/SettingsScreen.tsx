@@ -11,7 +11,7 @@ import {
   SunIcon,
   CpuChipIcon,
   SpeakerWaveIcon,
-  SpeakerXMarkIcon
+  SpeakerXMarkIcon,
 } from '@heroicons/react/24/outline';
 import { useState, useEffect } from 'react';
 import { useUser } from '../context/UserContext';
@@ -78,7 +78,10 @@ export default function SettingsScreen() {
   const [apiKey, setApiKey] = useLocalStorage<string>('geminiApiKey', '');
   const [showApiKey, setShowApiKey] = useState(false);
   const [showAiSettingsModal, setShowAiSettingsModal] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useLocalStorage<boolean>('soundEnabled', true);
+  const [soundEnabled, setSoundEnabled] = useLocalStorage<boolean>(
+    'soundEnabled',
+    true,
+  );
 
   // Initialize sound manager with current setting
   useEffect(() => {
@@ -87,14 +90,25 @@ export default function SettingsScreen() {
 
   const handleExport = () => {
     // Gather optional persisted data safely
-    const customEmojis = JSON.parse(localStorage.getItem('customCategoryEmojis') || '{}');
-    const chatHistory = JSON.parse(localStorage.getItem('chatHistory') || '[]') as ChatMessage[];
-    const generatedApps = JSON.parse(localStorage.getItem('generatedApps') || '[]') as GeneratedApp[];
-    const sagaLearnSave = JSON.parse(localStorage.getItem('freeExplorationSave') || 'null');
+    const customEmojis = JSON.parse(
+      localStorage.getItem('customCategoryEmojis') || '{}',
+    );
+    const chatHistory = JSON.parse(
+      localStorage.getItem('chatHistory') || '[]',
+    ) as ChatMessage[];
+    const generatedApps = JSON.parse(
+      localStorage.getItem('generatedApps') || '[]',
+    ) as GeneratedApp[];
+    const sagaLearnSave = JSON.parse(
+      localStorage.getItem('freeExplorationSave') || 'null',
+    );
     const selectedModel = localStorage.getItem('selectedAIModel') || undefined;
     const storedTheme = localStorage.getItem('theme') || theme;
     const storedSoundEnabled = localStorage.getItem('soundEnabled');
-    const soundPref = storedSoundEnabled !== null ? storedSoundEnabled === 'true' : soundEnabled;
+    const soundPref =
+      storedSoundEnabled !== null
+        ? storedSoundEnabled === 'true'
+        : soundEnabled;
 
     const data: UserData = {
       username,
@@ -117,7 +131,9 @@ export default function SettingsScreen() {
       timestamp: Date.now(),
     };
 
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: 'application/json',
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -140,21 +156,34 @@ export default function SettingsScreen() {
         const text = await file.text();
         const data: UserData = JSON.parse(text);
 
-        const is_set = (variable: any) => variable != undefined && variable != null
+        const is_set = (variable: any) =>
+          variable != undefined && variable != null;
 
         // Validate minimal data structure
-        if (!is_set(data.username) || !is_set(data.progress) || !is_set(data.mistakes) || !is_set(data.customQuestions) || !is_set(data.timestamp)) {
+        if (
+          !is_set(data.username) ||
+          !is_set(data.progress) ||
+          !is_set(data.mistakes) ||
+          !is_set(data.customQuestions) ||
+          !is_set(data.timestamp)
+        ) {
           throw new Error('Invalid data format');
         }
 
         // Required stores
         localStorage.setItem('quizProgress', JSON.stringify(data.progress));
         localStorage.setItem('quizMistakes', JSON.stringify(data.mistakes));
-        localStorage.setItem('customQuizQuestions', JSON.stringify(data.customQuestions));
+        localStorage.setItem(
+          'customQuizQuestions',
+          JSON.stringify(data.customQuestions),
+        );
 
         // Optional: custom emojis
         if (data.customEmojis) {
-          localStorage.setItem('customCategoryEmojis', JSON.stringify(data.customEmojis));
+          localStorage.setItem(
+            'customCategoryEmojis',
+            JSON.stringify(data.customEmojis),
+          );
         }
 
         // Optional: chat history
@@ -164,12 +193,18 @@ export default function SettingsScreen() {
 
         // Optional: generated apps
         if (data.generatedApps) {
-          localStorage.setItem('generatedApps', JSON.stringify(data.generatedApps));
+          localStorage.setItem(
+            'generatedApps',
+            JSON.stringify(data.generatedApps),
+          );
         }
 
         // Optional: SagaLearn save
         if (data.sagaLearnSave) {
-          localStorage.setItem('freeExplorationSave', JSON.stringify(data.sagaLearnSave));
+          localStorage.setItem(
+            'freeExplorationSave',
+            JSON.stringify(data.sagaLearnSave),
+          );
         }
 
         // Optional: AI settings
@@ -177,7 +212,10 @@ export default function SettingsScreen() {
           localStorage.setItem('geminiApiKey', data.aiSettings.apiKey || '');
         }
         if (data.aiSettings?.selectedModel) {
-          localStorage.setItem('selectedAIModel', data.aiSettings.selectedModel);
+          localStorage.setItem(
+            'selectedAIModel',
+            data.aiSettings.selectedModel,
+          );
         }
 
         // Optional: preferences
@@ -185,7 +223,10 @@ export default function SettingsScreen() {
           localStorage.setItem('theme', data.preferences.theme);
         }
         if (typeof data.preferences?.soundEnabled === 'boolean') {
-          localStorage.setItem('soundEnabled', JSON.stringify(data.preferences.soundEnabled));
+          localStorage.setItem(
+            'soundEnabled',
+            JSON.stringify(data.preferences.soundEnabled),
+          );
         }
         if (data.preferences?.language) {
           setLanguage(data.preferences.language as Language);
@@ -212,56 +253,60 @@ export default function SettingsScreen() {
       label: t('settingsScreen.theme'),
       icon: theme === 'light' ? MoonIcon : SunIcon,
       path: '#',
-      onClick: toggleTheme
+      onClick: toggleTheme,
     },
     {
       id: 'sound',
       label: t('settingsScreen.sound'),
       icon: soundEnabled ? SpeakerWaveIcon : SpeakerXMarkIcon,
       path: '#',
-      onClick: toggleSound
+      onClick: toggleSound,
     },
-    ...(aiFeaturesEnabled ? [{
-      id: 'ai-settings',
-      label: t('settingsScreen.aiSettings'),
-      icon: CpuChipIcon,
-      path: '#',
-      onClick: () => setShowAiSettingsModal(true)
-    }] : []),
+    ...(aiFeaturesEnabled
+      ? [
+          {
+            id: 'ai-settings',
+            label: t('settingsScreen.aiSettings'),
+            icon: CpuChipIcon,
+            path: '#',
+            onClick: () => setShowAiSettingsModal(true),
+          },
+        ]
+      : []),
     {
       id: 'about',
       label: t('settingsScreen.about'),
       icon: InformationCircleIcon,
       path: '/about',
-      onClick: () => navigate('/about')
+      onClick: () => navigate('/about'),
     },
     {
       id: 'import',
       label: t('settingsScreen.import'),
       icon: ArrowDownTrayIcon,
       path: '#',
-      onClick: handleImport
+      onClick: handleImport,
     },
     {
       id: 'export',
       label: t('settingsScreen.export'),
       icon: ArrowUpTrayIcon,
       path: '#',
-      onClick: handleExport
+      onClick: handleExport,
     },
     {
       id: 'contact',
       label: t('settingsScreen.contact'),
       icon: EnvelopeIcon,
       path: '/contact',
-      onClick: () => navigate('/contact')
+      onClick: () => navigate('/contact'),
     },
     {
       id: 'share',
       label: t('settingsScreen.share'),
       icon: ShareIcon,
       path: '/share',
-      onClick: () => navigate('/share')
+      onClick: () => navigate('/share'),
     },
     {
       id: 'reset',
@@ -298,11 +343,11 @@ export default function SettingsScreen() {
               keysToRemove.push(k);
             }
           }
-          keysToRemove.forEach(k => localStorage.removeItem(k));
+          keysToRemove.forEach((k) => localStorage.removeItem(k));
         } finally {
           window.location.reload();
         }
-      }
+      },
     },
   ];
 
@@ -317,7 +362,9 @@ export default function SettingsScreen() {
             {username?.charAt(0)?.toUpperCase() || 'U'}
           </span>
         </div>
-        <span className="text-lg font-medium text-base-content">{username}</span>
+        <span className="text-lg font-medium text-base-content">
+          {username}
+        </span>
       </div>
 
       {/* Language Selector */}
@@ -326,7 +373,9 @@ export default function SettingsScreen() {
           <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mr-4">
             <GlobeAltIcon className="w-5 h-5 text-primary" />
           </div>
-          <span className="text-base-content mr-4">{t('settingsScreen.language')}</span>
+          <span className="text-base-content mr-4">
+            {t('settingsScreen.language')}
+          </span>
           <select
             id="language-select"
             value={language}
@@ -357,12 +406,16 @@ export default function SettingsScreen() {
             <span className="text-base-content">{label}</span>
             {id === 'theme' && (
               <span className="ml-auto text-base-content/60">
-                {theme === 'light' ? t('settingsScreen.darkMode') : t('settingsScreen.lightMode')}
+                {theme === 'light'
+                  ? t('settingsScreen.darkMode')
+                  : t('settingsScreen.lightMode')}
               </span>
             )}
             {id === 'sound' && (
               <span className="ml-auto text-base-content/60">
-                {soundEnabled ? t('settingsScreen.soundOn') : t('settingsScreen.soundOff')}
+                {soundEnabled
+                  ? t('settingsScreen.soundOn')
+                  : t('settingsScreen.soundOff')}
               </span>
             )}
           </button>
@@ -372,11 +425,24 @@ export default function SettingsScreen() {
       {/* Stats Summary */}
       <div className="mt-8 px-4">
         <div className="bg-base-100 rounded-2xl p-4 border border-base-300 shadow-sm">
-          <h3 className="text-sm font-medium text-base-content/60 mb-2">{t('settingsScreen.progressSummary')}</h3>
+          <h3 className="text-sm font-medium text-base-content/60 mb-2">
+            {t('settingsScreen.progressSummary')}
+          </h3>
           <div className="space-y-1 text-sm text-base-content/80">
-            <p>{t('settingsScreen.categories')}: {Object.keys(progress).length}</p>
-            <p>{t('settingsScreen.mistakes')}: {Object.values(mistakes).reduce((sum, arr) => sum + arr.length, 0)}</p>
-            <p>{t('settingsScreen.lastUpdated')}: {new Date().toLocaleDateString()}</p>
+            <p>
+              {t('settingsScreen.categories')}: {Object.keys(progress).length}
+            </p>
+            <p>
+              {t('settingsScreen.mistakes')}:{' '}
+              {Object.values(mistakes).reduce(
+                (sum, arr) => sum + arr.length,
+                0,
+              )}
+            </p>
+            <p>
+              {t('settingsScreen.lastUpdated')}:{' '}
+              {new Date().toLocaleDateString()}
+            </p>
           </div>
         </div>
       </div>
@@ -385,13 +451,15 @@ export default function SettingsScreen() {
       <div className="mt-8 text-center text-sm text-base-content/50">
         Version 1.0.0
       </div>
-      
+
       {/* AI Settings Modal */}
       {aiFeaturesEnabled && showAiSettingsModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
           <div className="bg-base-100 rounded-2xl p-6 w-full max-w-md shadow-xl">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-bold text-base-content">{t('settingsScreen.aiGenerationSettings')}</h3>
+              <h3 className="text-lg font-bold text-base-content">
+                {t('settingsScreen.aiGenerationSettings')}
+              </h3>
               <button
                 onClick={() => setShowAiSettingsModal(false)}
                 className="btn btn-sm btn-circle btn-ghost"
@@ -399,14 +467,17 @@ export default function SettingsScreen() {
                 ✕
               </button>
             </div>
-            
+
             <div className="mb-4">
-              <label htmlFor="apiKey" className="block text-sm font-medium mb-1 text-base-content">
+              <label
+                htmlFor="apiKey"
+                className="block text-sm font-medium mb-1 text-base-content"
+              >
                 Gemini API Key
               </label>
               <div className="flex items-center space-x-2">
                 <input
-                  type={showApiKey ? "text" : "password"}
+                  type={showApiKey ? 'text' : 'password'}
                   id="apiKey"
                   value={apiKey}
                   onChange={(e) => setApiKey(e.target.value)}
@@ -432,7 +503,7 @@ export default function SettingsScreen() {
                 </a>
               </p>
             </div>
-            
+
             <div className="flex justify-end space-x-2">
               <button
                 onClick={() => {

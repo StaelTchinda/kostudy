@@ -3,9 +3,15 @@ import { resolve, sep } from 'node:path';
 import process from 'node:process';
 import { createPagesFallback } from './pages-fallback.mjs';
 
-const fallbackPage = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KoStudy preview not found</title></head><body><main><h1>404</h1><p>This page is not part of a published KoStudy preview.</p></main></body></html>';
+const fallbackPage =
+  '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KoStudy preview not found</title></head><body><main><h1>404</h1><p>This page is not part of a published KoStudy preview.</p></main></body></html>';
 
-export async function assemblePagesSite(siteDir, mainArtifactDir, previewArtifactsDir, previews) {
+export async function assemblePagesSite(
+  siteDir,
+  mainArtifactDir,
+  previewArtifactsDir,
+  previews,
+) {
   const root = resolve(siteDir);
   const mainArtifact = resolve(mainArtifactDir);
   const artifactsRoot = resolve(previewArtifactsDir);
@@ -30,15 +36,24 @@ export async function assemblePagesSite(siteDir, mainArtifactDir, previewArtifac
       !basePath.startsWith('/kostudy/preview/') ||
       !basePath.endsWith('/') ||
       basePath !== `/kostudy/${destination}/` ||
-      destination.split('/').some((segment) => !segment || segment === '.' || segment === '..')
+      destination
+        .split('/')
+        .some((segment) => !segment || segment === '.' || segment === '..')
     ) {
-      throw new Error(`Invalid preview artifact mapping: ${JSON.stringify(preview)}`);
+      throw new Error(
+        `Invalid preview artifact mapping: ${JSON.stringify(preview)}`,
+      );
     }
 
     const sourcePath = resolve(artifactsRoot, artifactName);
     const outputPath = resolve(root, destination);
-    if (!sourcePath.startsWith(`${artifactsRoot}${sep}`) || !outputPath.startsWith(`${root}${sep}`)) {
-      throw new Error(`Preview artifact path escapes its output directory: ${basePath}`);
+    if (
+      !sourcePath.startsWith(`${artifactsRoot}${sep}`) ||
+      !outputPath.startsWith(`${root}${sep}`)
+    ) {
+      throw new Error(
+        `Preview artifact path escapes its output directory: ${basePath}`,
+      );
     }
 
     try {
@@ -52,7 +67,10 @@ export async function assemblePagesSite(siteDir, mainArtifactDir, previewArtifac
     appBases.push(basePath);
   }
 
-  await writeFile(resolve(root, '404.html'), createPagesFallback(fallbackPage, appBases));
+  await writeFile(
+    resolve(root, '404.html'),
+    createPagesFallback(fallbackPage, appBases),
+  );
   return { previewCount: appBases.length - 1 };
 }
 

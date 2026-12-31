@@ -27,8 +27,11 @@ export default function DifficultyScreen() {
   const { setCurrentQuiz } = useQuiz();
   const { personalQuestions } = usePersonalContent();
   const { t } = useLanguage();
-  const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty | null>(null);
-  const [availableDifficulties, setAvailableDifficulties] = useState<DifficultyOption[]>([]);
+  const [selectedDifficulty, setSelectedDifficulty] =
+    useState<Difficulty | null>(null);
+  const [availableDifficulties, setAvailableDifficulties] = useState<
+    DifficultyOption[]
+  >([]);
 
   // Get available difficulties based on questions in the category
   useEffect(() => {
@@ -37,16 +40,20 @@ export default function DifficultyScreen() {
       return;
     }
 
-    const questions = personalQuestions.filter((question) => question.category === categoryId);
-    const difficulties = new Set(questions.map(q => q.difficulty));
+    const questions = personalQuestions.filter(
+      (question) => question.category === categoryId,
+    );
+    const difficulties = new Set(questions.map((q) => q.difficulty));
 
-    const options: DifficultyOption[] = Array.from(difficulties).map(diff => ({
-      value: diff as Difficulty,
-      label: diff.charAt(0).toUpperCase() + diff.slice(1),
-      description: t(`difficultyDescriptions.${diff}`),
-      color: difficultyColors[diff as Difficulty],
-      questionCount: questions.filter(q => q.difficulty === diff).length,
-    }));
+    const options: DifficultyOption[] = Array.from(difficulties).map(
+      (diff) => ({
+        value: diff as Difficulty,
+        label: diff.charAt(0).toUpperCase() + diff.slice(1),
+        description: t(`difficultyDescriptions.${diff}`),
+        color: difficultyColors[diff as Difficulty],
+        questionCount: questions.filter((q) => q.difficulty === diff).length,
+      }),
+    );
 
     // Sort by difficulty level: easy -> medium -> hard
     options.sort((a, b) => {
@@ -86,7 +93,9 @@ export default function DifficultyScreen() {
           {t('difficultyScreen.noQuestions')}
         </p>
         <div className="mt-4 text-center">
-          <Link to="/marketplace" className="btn btn-primary">Browse Marketplace</Link>
+          <Link to="/marketplace" className="btn btn-primary">
+            Browse Marketplace
+          </Link>
         </div>
       </div>
     );
@@ -115,7 +124,8 @@ export default function DifficultyScreen() {
               <span className="text-lg font-semibold">{option.label}</span>
               <span className="text-sm opacity-75">{option.description}</span>
               <span className="text-xs mt-2">
-                {option.questionCount} {t('difficultyScreen.questionsAvailable')}
+                {option.questionCount}{' '}
+                {t('difficultyScreen.questionsAvailable')}
               </span>
             </div>
           </button>

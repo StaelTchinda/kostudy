@@ -7,14 +7,16 @@ import {
   PlayIcon,
   TrashIcon,
   CalendarIcon,
-  XMarkIcon
+  XMarkIcon,
 } from '@heroicons/react/24/outline';
 
 const GeneratedAppsGallery: React.FC = () => {
   const { t } = useLanguage();
   const { apps, deleteApp } = useGeneratedApps();
   const [selectedApp, setSelectedApp] = useState<GeneratedApp | null>(null);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(
+    null,
+  );
 
   const formatDate = (date: Date) => {
     return new Intl.DateTimeFormat('en-US', {
@@ -22,7 +24,7 @@ const GeneratedAppsGallery: React.FC = () => {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     }).format(date);
   };
 
@@ -72,12 +74,17 @@ const GeneratedAppsGallery: React.FC = () => {
       {/* Gallery Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {apps.map((app) => (
-          <div key={app.id} className="card bg-base-100 shadow-lg hover:shadow-xl transition-shadow">
+          <div
+            key={app.id}
+            className="card bg-base-100 shadow-lg hover:shadow-xl transition-shadow"
+          >
             <div className="card-body p-4">
               {/* Header */}
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center">
-                  <span className="text-2xl mr-2">{getCategoryIcon(app.category)}</span>
+                  <span className="text-2xl mr-2">
+                    {getCategoryIcon(app.category)}
+                  </span>
                   <div>
                     <h3 className="card-title text-base font-semibold line-clamp-1">
                       {app.name}
@@ -132,11 +139,15 @@ const GeneratedAppsGallery: React.FC = () => {
             {/* Modal Header */}
             <div className="flex items-center justify-between p-4 border-b border-base-200">
               <div className="flex items-center">
-                <span className="text-2xl mr-3">{getCategoryIcon(selectedApp.category)}</span>
+                <span className="text-2xl mr-3">
+                  {getCategoryIcon(selectedApp.category)}
+                </span>
                 <div>
                   <h3 className="text-lg font-semibold">{selectedApp.name}</h3>
                   {selectedApp.description && (
-                    <p className="text-sm text-base-content/70">{selectedApp.description}</p>
+                    <p className="text-sm text-base-content/70">
+                      {selectedApp.description}
+                    </p>
                   )}
                 </div>
               </div>

@@ -1,6 +1,6 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import { VitePWA } from 'vite-plugin-pwa'
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 
 // https://vite.dev/config/
 const config = defineConfig({
@@ -10,12 +10,13 @@ const config = defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       devOptions: {
-        enabled: true
+        enabled: true,
       },
       manifest: {
         name: 'Quiz',
         short_name: 'Quiz',
-        description: 'Test and enhance your knowledge through interactive quizzes',
+        description:
+          'Test and enhance your knowledge through interactive quizzes',
         theme_color: '#2196F3',
         background_color: '#EEF5FF',
         display: 'standalone',
@@ -25,24 +26,24 @@ const config = defineConfig({
           {
             src: './kostudy.png',
             sizes: '32x32',
-            type: 'image/png'
+            type: 'image/png',
           },
           {
             src: './icon-192x192.png',
             sizes: '192x192',
             type: 'image/png',
-            purpose: 'any maskable'
+            purpose: 'any maskable',
           },
           {
             src: './icon-512x512.png',
             sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable'
-          }
-        ]
-      }
-    })
-  ]
-})
+            purpose: 'any maskable',
+          },
+        ],
+      },
+    }),
+  ],
+});
 
-export default config
+export default config;

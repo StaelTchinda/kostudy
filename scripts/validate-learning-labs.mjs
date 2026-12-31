@@ -87,7 +87,9 @@ const declaredIds = visualType
   ? [...visualType[1].matchAll(/'([^']+)'/g)].map((match) => match[1])
   : [];
 const registeredIds = registry
-  ? [...registry[1].matchAll(/^\s*'([^']+)':/gm)].map((match) => match[1])
+  ? [...registry[1].matchAll(/^\s*(?:'([^']+)'|([A-Za-z_$][\w$]*))\s*:/gm)].map(
+      (match) => match[1] || match[2],
+    )
   : [];
 for (const id of declaredIds) {
   if (!registeredIds.includes(id))
@@ -209,8 +211,8 @@ const contracts = [
     'Bayes exact posterior and accessible outcome',
     source.bayes,
     [
-      'const positiveTotal=tp+fp;',
-      'positiveTotal>0?tp/positiveTotal*100:0',
+      'const positiveTotal = tp + fp;',
+      'positiveTotal > 0 ? (tp / positiveTotal) * 100 : 0',
       'role="status"',
       'aria-live="polite"',
       'aria-pressed={positivesOnly}',
@@ -325,9 +327,19 @@ const contracts = [
     ["['Angles', 'Parallel lines', 'Shape similarity', 'Orientation']"],
   ],
 ];
+const normalize = (s) => s.replace(/\s+/g, ' ').trim();
+const squash = (s) => s.replace(/\s+/g, '');
+const hasMarker = (text, marker) => {
+  if (marker instanceof RegExp) return marker.test(text);
+  const nText = normalize(text);
+  const nMarker = normalize(marker);
+  if (nText.includes(nMarker)) return true;
+  return squash(text).includes(squash(marker));
+};
+
 for (const [name, text, markers] of contracts)
   for (const marker of markers)
-    if (!text.includes(marker)) failures.push(`${name} is missing ${marker}`);
+    if (!hasMarker(text, marker)) failures.push(`${name} is missing ${marker}`);
 if (failures.length) {
   console.error('Learning lab validation failed:');
   failures.forEach((failure) => console.error(`- ${failure}`));

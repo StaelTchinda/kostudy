@@ -42,7 +42,9 @@ if (!registry) {
 }
 
 const registeredIds = registry
-  ? [...registry[1].matchAll(/^\s*'([^']+)':/gm)].map((match) => match[1])
+  ? [...registry[1].matchAll(/^\s*(?:'([^']+)'|([A-Za-z_$][\w$]*))\s*:/gm)].map(
+      (match) => match[1] || match[2],
+    )
   : [];
 const missingFromRegistry = declaredIds.filter(
   (id) => !registeredIds.includes(id),
@@ -163,15 +165,25 @@ const contracts = [
     source.lessonProgress,
     [
       'attempts?: LessonCheckpointAttempt[]',
-      'correct ? completeLessonBlock',
+      /correct\s*\?\s*completeLessonBlock/,
       'attempts: [...previousAttempts, attempt]',
     ],
   ],
 ];
 
+const normalize = (s) => s.replace(/\s+/g, ' ').trim();
+const squash = (s) => s.replace(/\s+/g, '');
+const hasMarker = (text, marker) => {
+  if (marker instanceof RegExp) return marker.test(text);
+  const nText = normalize(text);
+  const nMarker = normalize(marker);
+  if (nText.includes(nMarker)) return true;
+  return squash(text).includes(squash(marker));
+};
+
 for (const [name, text, markers] of contracts) {
   for (const marker of markers) {
-    if (!text.includes(marker)) failures.push(`${name} is missing ${marker}`);
+    if (!hasMarker(text, marker)) failures.push(`${name} is missing ${marker}`);
   }
 }
 

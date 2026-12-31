@@ -7,10 +7,6 @@ interface Props {
   onAnswerSelect: (answer: string | string[]) => void;
   showResult: boolean;
   onSubmit?: () => void;
-  usedHint?: boolean; // Flag to track if hint was shown for this question
-  onShowHint?: () => void; // Callback when hint is shown
-  showHintLabel: string;
-  hintLabel: string;
 }
 
 const MultipleChoiceDisplay: React.FC<Props> = ({
@@ -19,37 +15,8 @@ const MultipleChoiceDisplay: React.FC<Props> = ({
   onAnswerSelect,
   showResult,
   onSubmit,
-  usedHint,
-  onShowHint,
-  showHintLabel,
-  hintLabel,
 }) => {
   const isMultiSelect = Array.isArray(question.correctAnswer);
-
-  // Options that are images (URLs) can't show a first-letter hint; only offer hints for text answers.
-  const isImageOption = (option: string) => option.startsWith('http');
-  const correctAnswers = (
-    Array.isArray(question.correctAnswer)
-      ? question.correctAnswer
-      : [question.correctAnswer]
-  )
-    .map(String)
-    .filter((answer) => answer.length > 0);
-  const canShowHint =
-    correctAnswers.length > 0 &&
-    correctAnswers.every((answer) => !isImageOption(answer));
-
-  // Hint = first letter(s) of the correct answer(s); revealed separately, never blocks answering.
-  const getHintText = (): string =>
-    correctAnswers.map((answer) => answer[0]).join(' ') || '?';
-
-  const hintShown = usedHint ?? false;
-
-  const handleShowHint = () => {
-    if (!usedHint && !showResult) {
-      onShowHint?.();
-    }
-  };
 
   const handleSelect = (option: string) => {
     if (showResult) return;
@@ -134,24 +101,6 @@ const MultipleChoiceDisplay: React.FC<Props> = ({
           </button>
         );
       })}
-      {/* Hint button - reveals first letter(s) of correct answer, does not prevent answering */}
-      {!showResult && !usedHint && canShowHint && (
-        <button
-          onClick={handleShowHint}
-          className="btn btn-sm btn-ghost w-full text-xs"
-          aria-label={showHintLabel}
-        >
-          💡 {showHintLabel}
-        </button>
-      )}
-      {hintShown && !showResult && canShowHint && (
-        <p
-          className="col-span-full text-xs text-base-content/70"
-          aria-live="polite"
-        >
-          💡 {hintLabel}: {getHintText()}
-        </p>
-      )}
       {isMultiSelect && (
         <button
           onClick={onSubmit}

@@ -10,6 +10,7 @@ export interface QuestionBase {
   question: string;
   imageUrl?: string; // Optional image for the question
   explanation: string;
+  hint?: string; // Optional hint shown before answering
   difficulty: 'easy' | 'medium' | 'hard';
   source?: 'default' | 'custom'; // Optional property to track question origin
 }

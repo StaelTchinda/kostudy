@@ -18,6 +18,7 @@ const jsonFormatHint = `
     "difficulty": "easy",
     "options": ["Berlin", "Madrid", "Paris", "Rome"],
     "correctAnswer": "Paris",
+    "hint": "It's known for the Eiffel Tower.",
     "explanation": "Paris is the capital and most populous city of France."
   },
   {
@@ -26,16 +27,17 @@ const jsonFormatHint = `
     "category": "Science",
     "difficulty": "easy",
     "correctAnswer": false,
+    "hint": "Think about photos from space.",
     "explanation": "The Earth is an oblate spheroid."
   }
 ]
 `;
 
 const csvFormatHint = `
-type,question,category,difficulty,options,correctAnswer,explanation
-multiple-choice,"What is 2+2?","Math","easy","[""3"",""4"",""5""]","4","It's basic addition."
-true-false,"Is the sky blue?","Science","easy",,"true","Rayleigh scattering causes the sky to appear blue."
-fill-in-the-blank,"The first president of the USA was ___ Washington.","History","medium",,"George","George Washington was the first president."
+type,question,category,difficulty,options,correctAnswer,hint,explanation
+multiple-choice,"What is 2+2?","Math","easy","[""3"",""4"",""5""]","4","Count with your fingers.","It's basic addition."
+true-false,"Is the sky blue?","Science","easy",,"true","Look up on a clear day.","Rayleigh scattering causes the sky to appear blue."
+fill-in-the-blank,"The first president of the USA was ___ Washington.","History","medium",,"George","Initials G.W.","George Washington was the first president."
 `;
 
 const aiPromptHint = `

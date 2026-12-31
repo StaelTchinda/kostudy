@@ -6,10 +6,6 @@ interface Props {
   selectedAnswer: string | null;
   onAnswerSelect: (answer: string) => void;
   showResult: boolean;
-  usedHint?: boolean; // Flag to track if hint was shown for this question
-  onShowHint?: () => void; // Callback when hint is shown
-  showHintLabel: string;
-  hintLabel: string;
 }
 
 const FillInTheBlankDisplay: React.FC<Props> = ({
@@ -17,22 +13,8 @@ const FillInTheBlankDisplay: React.FC<Props> = ({
   selectedAnswer,
   onAnswerSelect,
   showResult,
-  usedHint,
-  onShowHint,
-  showHintLabel,
-  hintLabel,
 }) => {
   const [inputValue, setInputValue] = useState('');
-
-  // Hint = first word of correct answer; revealed separately, never blocks answering.
-  const getHintText = (): string =>
-    question.correctAnswer.toLowerCase().trim().split(' ')[0];
-
-  const handleShowHint = () => {
-    if (!usedHint && !showResult) {
-      onShowHint?.();
-    }
-  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,22 +44,6 @@ const FillInTheBlankDisplay: React.FC<Props> = ({
         className={`w-full px-4 py-3 rounded-2xl border-2 border-b-4 transition-all duration-200
                   ${showResult ? (isCorrect ? 'border-success' : 'border-error') : 'border-base-300 focus:border-primary'}`}
       />
-      {/* Hint button - shows first word of answer, does not prevent answering */}
-      {!showResult && !usedHint && (
-        <button
-          type="button"
-          onClick={handleShowHint}
-          className="btn btn-sm btn-ghost w-full text-xs"
-          aria-label={showHintLabel}
-        >
-          💡 {showHintLabel}
-        </button>
-      )}
-      {usedHint && !showResult && (
-        <p className="text-xs text-base-content/70" aria-live="polite">
-          💡 {hintLabel}: {getHintText()}
-        </p>
-      )}
       <button
         type="submit"
         disabled={showResult || !inputValue.trim()}

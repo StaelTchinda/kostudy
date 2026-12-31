@@ -6,10 +6,6 @@ interface Props {
   selectedAnswer: string | null;
   onAnswerSelect: (answer: string) => void;
   showResult: boolean;
-  usedHint?: boolean; // Flag to track if hint was shown for this question
-  onShowHint?: () => void; // Callback when hint is shown
-  showHintLabel: string;
-  hintLabel: string;
 }
 
 const TrueFalseDisplay: React.FC<Props> = ({
@@ -17,21 +13,7 @@ const TrueFalseDisplay: React.FC<Props> = ({
   selectedAnswer,
   onAnswerSelect,
   showResult,
-  usedHint,
-  onShowHint,
-  showHintLabel,
-  hintLabel,
 }) => {
-  // Hint = first letter of correct answer ('T' or 'F'); revealed separately, never blocks answering.
-  const getHintText = (): string =>
-    String(question.correctAnswer)[0].toUpperCase();
-
-  const handleShowHint = () => {
-    if (!usedHint && !showResult) {
-      onShowHint?.();
-    }
-  };
-
   const options = [
     { label: 'True', value: 'true' },
     { label: 'False', value: 'false' },
@@ -108,21 +90,6 @@ const TrueFalseDisplay: React.FC<Props> = ({
           </button>
         );
       })}
-      {/* Hint button - shows T or F, does not prevent answering */}
-      {!showResult && !usedHint && (
-        <button
-          onClick={handleShowHint}
-          className="btn btn-sm btn-ghost w-full text-xs"
-          aria-label={showHintLabel}
-        >
-          💡 {showHintLabel}
-        </button>
-      )}
-      {usedHint && !showResult && (
-        <p className="text-xs text-base-content/70" aria-live="polite">
-          💡 {hintLabel}: {getHintText()}
-        </p>
-      )}
     </div>
   );
 };

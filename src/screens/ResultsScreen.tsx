@@ -215,6 +215,9 @@ export default function ResultsScreen() {
               <span className="block text-xs text-base-content/60 mt-1">
                 {t('resultsScreen.examReadyCount', { count: examReadyCount })}
               </span>
+              <span className="block text-[11px] text-success/80">
+                {Math.round((examReadyCount / questions.length) * 100)}%
+              </span>
             </div>
             <div className="rounded-2xl border-2 border-b-4 border-warning bg-warning/10 p-3 text-center">
               <XMarkIcon className="mx-auto h-5 w-5 text-warning" />
@@ -222,6 +225,9 @@ export default function ResultsScreen() {
                 {t('resultsScreen.needsReviewCount', {
                   count: notExamReadyCount,
                 })}
+              </span>
+              <span className="block text-[11px] text-base-content/60">
+                {Math.round((notExamReadyCount / questions.length) * 100)}%
               </span>
             </div>
           </div>
@@ -330,6 +336,9 @@ export default function ResultsScreen() {
             <span className="block text-xs font-semibold text-success">
               {t('resultsScreen.examReadyCount', { count: examReadyCount })}
             </span>
+            <span className="block text-[11px] text-success/80">
+              {Math.round((examReadyCount / questions.length) * 100)}%
+            </span>
           </div>
           <div className="rounded-xl border border-warning/20 bg-warning/5 p-2 text-center">
             <XMarkIcon className="mx-auto h-4 w-4 text-warning" />
@@ -337,6 +346,9 @@ export default function ResultsScreen() {
               {t('resultsScreen.needsReviewCount', {
                 count: notExamReadyCount,
               })}
+            </span>
+            <span className="block text-[11px] text-base-content/60">
+              {Math.round((notExamReadyCount / questions.length) * 100)}%
             </span>
           </div>
         </div>

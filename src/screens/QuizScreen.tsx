@@ -1,7 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { InformationCircleIcon } from '@heroicons/react/24/outline';
+import {
+  InformationCircleIcon,
+  LightBulbIcon,
+} from '@heroicons/react/24/outline';
 import { useQuiz } from '../context/QuizContext';
 import { usePersonalContent } from '../hooks/usePersonalContent';
 import { Question } from '../types/question';
@@ -73,6 +76,7 @@ export default function QuizScreen() {
     string | string[] | null
   >(null);
   const [showExplanation, setShowExplanation] = useState(false);
+  const [showHint, setShowHint] = useState(false);
   const [showAnswerResult, setShowAnswerResult] = useState(false);
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -195,6 +199,7 @@ export default function QuizScreen() {
   // Reset hint usage whenever the current question changes
   useEffect(() => {
     setUsedHint(false);
+    setShowHint(false);
   }, [currentQuestion?.id]);
 
   const isAnswerCorrect = (question: Question, answer: string | string[]) => {
@@ -232,6 +237,55 @@ export default function QuizScreen() {
     ? learningState[currentQuestion.id]
     : undefined;
   const isCurrentlyExamReady = isExamReady(questionLearningState);
+
+  const getHintText = (question: Question): string => {
+    if (question.hint?.trim()) return question.hint.trim();
+    if (question.type === 'multiple-choice') {
+      const answers = (
+        Array.isArray(question.correctAnswer)
+          ? question.correctAnswer
+          : [question.correctAnswer]
+      )
+        .map(String)
+        .filter((answer) => answer.length > 0);
+      return answers.map((answer) => answer[0]).join(' ') || '?';
+    }
+    if (question.type === 'true-false') {
+      return String(question.correctAnswer)[0].toUpperCase();
+    }
+    if (question.type === 'fill-in-the-blank') {
+      return question.correctAnswer.toLowerCase().trim().split(' ')[0];
+    }
+    return '';
+  };
+
+  const canShowHint = (question: Question): boolean => {
+    if (question.hint?.trim()) return true;
+    if (question.type === 'multiple-choice') {
+      const isImageOption = (option: string) => option.startsWith('http');
+      const answers = (
+        Array.isArray(question.correctAnswer)
+          ? question.correctAnswer
+          : [question.correctAnswer]
+      )
+        .map(String)
+        .filter((answer) => answer.length > 0);
+      return (
+        answers.length > 0 && answers.every((answer) => !isImageOption(answer))
+      );
+    }
+    if (question.type === 'true-false') return true;
+    if (question.type === 'fill-in-the-blank')
+      return question.correctAnswer.trim().length > 0;
+    return false;
+  };
+
+  const handleShowHint = () => {
+    if (!currentQuestion || showAnswerResult) return;
+    if (!canShowHint(currentQuestion)) return;
+    if (!usedHint) setUsedHint(true);
+    setShowHint(true);
+  };
 
   const persistMistake = (answer: string | string[]) => {
     if (isPlayAllMode || isMistakesMode) return;
@@ -502,10 +556,6 @@ export default function QuizScreen() {
               ? handleMultiSubmit
               : undefined
           }
-          usedHint={usedHint}
-          onShowHint={() => setUsedHint(true)} // Hint must not prevent answering
-          showHintLabel={t('quizScreen.showHint')}
-          hintLabel={t('quizScreen.hint')}
         />
       );
     } else if (currentQuestion.type === 'true-false') {
@@ -518,10 +568,6 @@ export default function QuizScreen() {
           }
           onAnswerSelect={handleAnswerSelect}
           showResult={showAnswerResult}
-          usedHint={usedHint}
-          onShowHint={() => setUsedHint(true)}
-          showHintLabel={t('quizScreen.showHint')}
-          hintLabel={t('quizScreen.hint')}
         />
       );
     } else if (currentQuestion.type === 'fill-in-the-blank') {
@@ -534,10 +580,6 @@ export default function QuizScreen() {
           }
           onAnswerSelect={handleAnswerSelect}
           showResult={showAnswerResult}
-          usedHint={usedHint}
-          onShowHint={() => setUsedHint(true)}
-          showHintLabel={t('quizScreen.showHint')}
-          hintLabel={t('quizScreen.hint')}
         />
       );
     } else {
@@ -601,13 +643,28 @@ export default function QuizScreen() {
       </div>
       <div className="px-4">
         <div className="relative rounded-2xl border-2 border-b-4 border-base-300 bg-base-100 p-6 shadow-lg">
-          <button
-            onClick={() => setShowExplanation(true)}
-            className="absolute right-4 top-4 rounded-full p-2 hover:bg-base-200"
-            aria-label={t('quizScreen.showExplanation')}
-          >
-            <InformationCircleIcon className="h-6 w-6 text-base-content/40" />
-          </button>
+          <div className="absolute right-4 top-4 flex items-center gap-1">
+            {!showAnswerResult && canShowHint(currentQuestion) && (
+              <button
+                onClick={handleShowHint}
+                className="rounded-full p-2 hover:bg-base-200"
+                aria-label={t('quizScreen.showHint')}
+                title={t('quizScreen.showHint')}
+              >
+                <LightBulbIcon
+                  className={`h-6 w-6 ${usedHint ? 'text-warning' : 'text-base-content/40'}`}
+                />
+              </button>
+            )}
+            <button
+              onClick={() => setShowExplanation(true)}
+              className="rounded-full p-2 hover:bg-base-200"
+              aria-label={t('quizScreen.showExplanation')}
+              title={t('quizScreen.showExplanation')}
+            >
+              <InformationCircleIcon className="h-6 w-6 text-base-content/40" />
+            </button>
+          </div>
           {currentQuestion.imageUrl && (
             <img
               src={currentQuestion.imageUrl}
@@ -623,9 +680,31 @@ export default function QuizScreen() {
           {renderQuestion()}
         </div>
       </div>
+      {showHint && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-base-200/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-2xl overflow-hidden rounded-2xl border-2 border-b-4 border-base-300 bg-base-100 shadow-xl">
+            <div className="p-6">
+              <h3 className="mb-4 text-xl font-bold">{t('quizScreen.hint')}</h3>
+              <div className="prose max-w-none rounded-xl bg-base-200/50 p-4 text-base-content/80">
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                  {getHintText(currentQuestion)}
+                </ReactMarkdown>
+              </div>
+            </div>
+            <div className="flex justify-end bg-base-200 px-6 py-4">
+              <button
+                onClick={() => setShowHint(false)}
+                className="btn btn-primary"
+              >
+                {t('quizScreen.close')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {showExplanation && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-base-200/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md overflow-hidden rounded-2xl border-2 border-b-4 border-base-300 bg-base-100 shadow-xl">
+          <div className="w-full max-w-2xl overflow-hidden rounded-2xl border-2 border-b-4 border-base-300 bg-base-100 shadow-xl">
             <div className="p-6">
               <h3 className="mb-4 text-xl font-bold">
                 {t('resultsScreen.explanation')}

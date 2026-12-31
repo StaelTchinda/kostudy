@@ -234,15 +234,15 @@ Only preview builds are published; the Pages site root has no KoStudy app. Do no
 
 ## Risks and Mitigations
 
-| Risk | Impact | Mitigation |
-| --- | --- | --- |
-| Root-relative PWA paths or duplicate service-worker registration bypass the Pages base | High | Validate the built output and check the actual service-worker scope in a browser. |
-| AI surfaces are distributed across routes, navigation, settings, and marketing | Medium | Use one build flag and explicitly validate every discovered entry point in both modes. |
-| Repository variable is absent or mistyped | Low | Require an exact `true` value; default to a skipped deploy job and document the setting. |
-| Existing CI and Pages builds diverge | Medium | Leave the existing production-build workflow independent and reuse its install/build conventions. |
-| Preview artifact contains unintended root app files or loses other previews | High | Assemble only preview artifacts, include every active preview branch, and validate the combined output before deployment. |
-| GitHub Pages returns the root 404 page for nested preview routes | High | Generate a branch-aware fallback map and test deep links/refreshes in a browser. |
-| Preview changes share browser storage with production | Medium | Disclose the same-origin behavior; use a separate browser profile when isolation is needed. |
+| Risk                                                                                   | Impact | Mitigation                                                                                                                |
+| -------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Root-relative PWA paths or duplicate service-worker registration bypass the Pages base | High   | Validate the built output and check the actual service-worker scope in a browser.                                         |
+| AI surfaces are distributed across routes, navigation, settings, and marketing         | Medium | Use one build flag and explicitly validate every discovered entry point in both modes.                                    |
+| Repository variable is absent or mistyped                                              | Low    | Require an exact `true` value; default to a skipped deploy job and document the setting.                                  |
+| Existing CI and Pages builds diverge                                                   | Medium | Leave the existing production-build workflow independent and reuse its install/build conventions.                         |
+| Preview artifact contains unintended root app files or loses other previews            | High   | Assemble only preview artifacts, include every active preview branch, and validate the combined output before deployment. |
+| GitHub Pages returns the root 404 page for nested preview routes                       | High   | Generate a branch-aware fallback map and test deep links/refreshes in a browser.                                          |
+| Preview changes share browser storage with production                                  | Medium | Disclose the same-origin behavior; use a separate browser profile when isolation is needed.                               |
 
 ## Open Questions
 

@@ -83,7 +83,7 @@ const MultipleChoiceDisplay: React.FC<Props> = ({ question, selectedAnswer, onAn
       {isMultiSelect && (
         <button
           onClick={onSubmit}
-          className="btn btn-primary rounded-2xl font-bold border-2 border-b-4 col-span-2 mt-4"
+          className="btn btn-primary rounded-2xl font-bold border-2 border-b-4 md:col-span-2 col-span-1 mt-4"
           disabled={showResult || !selectedAnswer || (Array.isArray(selectedAnswer) && selectedAnswer.length === 0)}
         >
           Submit

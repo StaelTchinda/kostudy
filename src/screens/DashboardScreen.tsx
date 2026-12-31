@@ -97,13 +97,6 @@ export default function DashboardScreen() {
     },
     {},
   );
-  const questionCounts = filteredQuestions.reduce<Record<string, number>>(
-    (counts, question) => {
-      counts[question.category] = (counts[question.category] || 0) + 1;
-      return counts;
-    },
-    {},
-  );
   const topics = Object.entries(questionCounts)
     .slice(0, 4)
     .map(([id, count]) => ({ id, count }));

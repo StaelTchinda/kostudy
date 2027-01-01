@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   ArrowPathIcon,
   BookOpenIcon,
-  CheckCircleIcon,
   ChevronRightIcon,
   FireIcon,
   SparklesIcon,
@@ -59,18 +58,19 @@ export default function DashboardScreen() {
     ),
   ) as LearningState;
   // Exam-ready tracking: questions answered correctly N times in a row with no mistake and no hint
-  const [examReadyOnly, setExamReadyOnly] = useState(false);
+  const [needsReviewOnly, setNeedsReviewOnly] = useState(true);
   const examReadyCount = personalQuestions.filter((question) =>
     isExamReady(personalLearningState[question.id]),
   ).length;
   const needsReviewCount = personalQuestions.length - examReadyCount;
-  const filteredQuestions = examReadyOnly
-    ? personalQuestions.filter((question) =>
-        isExamReady(personalLearningState[question.id]),
+  const filteredQuestions = needsReviewOnly
+    ? personalQuestions.filter(
+        (question) => !isExamReady(personalLearningState[question.id]),
       )
     : personalQuestions;
   const { dueCount } = useReviewQueue(personalLearningState);
   const totalMistakes = getTotalUniqueMistakes(personalMistakes);
+  const reviewCount = needsReviewCount > 0 ? needsReviewCount : dueCount;
   const accuracy =
     progress.questionsAnswered > 0
       ? Math.round((progress.correctAnswers / progress.questionsAnswered) * 100)
@@ -90,7 +90,7 @@ export default function DashboardScreen() {
     personalLessons.find(
       (lesson) => getLessonCompletion(lesson, lessonProgress[lesson.id]) < 100,
     );
-  const questionCounts = personalQuestions.reduce<Record<string, number>>(
+  const questionCounts = filteredQuestions.reduce<Record<string, number>>(
     (counts, question) => {
       counts[question.category] = (counts[question.category] || 0) + 1;
       return counts;
@@ -98,9 +98,11 @@ export default function DashboardScreen() {
     {},
   );
   const topics = Object.entries(questionCounts)
+    .sort((a, b) => b[1] - a[1])
     .slice(0, 4)
     .map(([id, count]) => ({ id, count }));
 
+  // TODO: review if changes done here compared to dev really are valuable. Some lead to the same link, so they are questionable. Maybe we can just have a single "next step" card that is always the same, and then the rest of the dashboard is just stats and links to other sections.
   const next =
     totalMistakes > 0
       ? {
@@ -110,58 +112,45 @@ export default function DashboardScreen() {
           Icon: ArrowPathIcon,
           error: true,
         }
-      : needsReviewCount > 0
+      : reviewCount > 0
         ? {
             to: '/quiz?mode=review',
             title: t('dashboard.reviewQuestions'),
-            description: t('dashboard.questionsNeedPractice', {
-              count: needsReviewCount,
-            }),
+            description:
+              needsReviewCount > 0
+                ? t('dashboard.questionsNeedPractice', {
+                    count: needsReviewCount,
+                  })
+                : `${dueCount} questions are due for recall`,
             Icon: ArrowPathIcon,
             error: false,
           }
-        : dueCount > 0
+        : suggested
           ? {
-              to: '/quiz?mode=review',
-              title: 'Scheduled review',
-              description: `${dueCount} questions are due for recall`,
-              Icon: ArrowPathIcon,
+              to: `/lessons/${suggested.id}`,
+              title: recent
+                ? `Continue ${suggested.title}`
+                : `Start ${suggested.title}`,
+              description: `${getLessonCompletion(suggested, lessonProgress[suggested.id])}% complete · ${suggested.durationMinutes} min lesson`,
+              Icon: BookOpenIcon,
               error: false,
             }
-          : suggested
+          : personalQuestions.length > 0
             ? {
-                to: '/quiz?mode=review',
-                title: 'Scheduled review',
-                description: `${dueCount} questions are due for recall`,
-                Icon: ArrowPathIcon,
+                to: '/play-all',
+                title: 'Mixed practice',
+                description: 'Mix topics to keep recall flexible',
+                Icon: FireIcon,
                 error: false,
               }
-            : suggested
-              ? {
-                  to: `/lessons/${suggested.id}`,
-                  title: recent
-                    ? `Continue ${suggested.title}`
-                    : `Start ${suggested.title}`,
-                  description: `${getLessonCompletion(suggested, lessonProgress[suggested.id])}% complete · ${suggested.durationMinutes} min lesson`,
-                  Icon: BookOpenIcon,
-                  error: false,
-                }
-              : personalQuestions.length > 0
-                ? {
-                    to: '/play-all',
-                    title: 'Mixed practice',
-                    description: 'Mix topics to keep recall flexible',
-                    Icon: FireIcon,
-                    error: false,
-                  }
-                : {
-                    to: '/marketplace',
-                    title: 'Choose what to learn',
-                    description:
-                      'Browse lessons and questions to add to your space',
-                    Icon: BookOpenIcon,
-                    error: false,
-                  };
+            : {
+                to: '/marketplace',
+                title: 'Choose what to learn',
+                description:
+                  'Browse lessons and questions to add to your space',
+                Icon: BookOpenIcon,
+                error: false,
+              };
 
   return (
     <div className="pb-24">
@@ -293,20 +282,21 @@ export default function DashboardScreen() {
           <h2 className="mt-1 text-xl font-bold">Retrieve by topic</h2>
           {/* Exam-ready filter + stats */}
           {personalQuestions.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button
-                onClick={() => setExamReadyOnly((value) => !value)}
-                className={`btn btn-sm rounded-2xl border-2 border-b-4 ${examReadyOnly ? 'btn-success' : 'btn-ghost'}`}
-                aria-pressed={examReadyOnly}
-              >
-                <CheckCircleIcon className="h-4 w-4" />
-                {t('dashboard.examReadyOnly')}
-              </button>
-              <span className="rounded-2xl bg-success/10 px-3 py-1 text-xs font-semibold text-success">
-                {examReadyCount} {t('dashboard.examReady')}
-              </span>
-              <span className="rounded-2xl bg-warning/10 px-3 py-1 text-xs font-semibold text-warning">
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <label className="flex cursor-pointer items-center gap-2 text-sm text-base-content/80">
+                <input
+                  type="checkbox"
+                  className="checkbox checkbox-sm checkbox-warning"
+                  checked={needsReviewOnly}
+                  onChange={(e) => setNeedsReviewOnly(e.target.checked)}
+                />
+                <span>{t('dashboard.needsReviewOnly')}</span>
+              </label>
+              <span className="text-xs text-base-content/50">
                 {needsReviewCount} {t('dashboard.needsReview')}
+              </span>
+              <span className="text-xs text-base-content/50">
+                {examReadyCount} {t('dashboard.examReady')}
               </span>
             </div>
           )}
@@ -334,6 +324,21 @@ export default function DashboardScreen() {
                 Mixed practice
               </Link>
             </>
+          ) : personalQuestions.length > 0 && needsReviewOnly ? (
+            <div className="mt-4 rounded-2xl border border-success/20 bg-success/5 p-4">
+              <p className="font-semibold text-success">
+                {t('dashboard.allExamReady')}
+              </p>
+              <p className="mt-1 text-sm text-base-content/70">
+                {t('dashboard.allExamReadyDescription')}
+              </p>
+              <button
+                onClick={() => setNeedsReviewOnly(false)}
+                className="btn btn-ghost btn-sm mt-3"
+              >
+                {t('dashboard.showAllQuestions')}
+              </button>
+            </div>
           ) : (
             <p className="mt-4 rounded-2xl bg-base-200/60 p-4 text-sm text-base-content/70">
               No questions yet. Add your own in the{' '}

@@ -59,7 +59,12 @@ export function buildLessonProgressSummary(
 ): LessonProgressSummary {
   return {
     totalLessons: lessons.length,
-    startedLessons: lessons.filter((lesson) => Boolean(lessonProgress[lesson.id])).length,
-    completedLessons: lessons.filter((lesson) => getLessonCompletion(lesson, lessonProgress[lesson.id]) === 100).length,
+    startedLessons: lessons.filter((lesson) =>
+      Boolean(lessonProgress[lesson.id]),
+    ).length,
+    completedLessons: lessons.filter(
+      (lesson) =>
+        getLessonCompletion(lesson, lessonProgress[lesson.id]) === 100,
+    ).length,
   };
 }

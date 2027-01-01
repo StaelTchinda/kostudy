@@ -15,7 +15,8 @@ export const AVAILABLE_MODELS: Record<string, AIModelConfig> = {
   [DEFAULT_TEXT_MODEL]: {
     name: DEFAULT_TEXT_MODEL,
     displayName: 'Gemini 3.5 Flash-Lite',
-    description: 'KoStudy default for fast text, code, planning, and multimodal-input learning tasks.',
+    description:
+      'KoStudy default for fast text, code, planning, and multimodal-input learning tasks.',
     capabilities: ['text', 'code', 'multimodal-input', 'speed', 'free-tier'],
     maxTokens: 65536,
   },
@@ -43,13 +44,24 @@ export class EnhancedAIService {
     }
   }
 
-  async generateApp(request: GenerationRequest, userQuestions?: Question[], userMistakes?: Question[]): Promise<GenerationResponse> {
+  async generateApp(
+    request: GenerationRequest,
+    userQuestions?: Question[],
+    userMistakes?: Question[],
+  ): Promise<GenerationResponse> {
     try {
-      const contextPrompt = this.buildEnhancedContextPrompt(request.context, userQuestions, userMistakes);
+      const contextPrompt = this.buildEnhancedContextPrompt(
+        request.context,
+        userQuestions,
+        userMistakes,
+      );
       const systemPrompt = this.buildEnhancedSystemPrompt();
       const helperLibrary = this.buildAdvancedHelperLibrary();
-      const domainExpertise = this.buildDomainExpertise(request.context, userQuestions);
-      
+      const domainExpertise = this.buildDomainExpertise(
+        request.context,
+        userQuestions,
+      );
+
       const fullPrompt = `${systemPrompt}
 
 ${domainExpertise}
@@ -72,30 +84,33 @@ GENERATION INSTRUCTIONS:
 Generate a complete, self-contained HTML application that fulfills this request.`;
       const result = await this.genAI.models.generateContent({
         model: this.selectedModel,
-        contents: [{
-          parts: [{ text: fullPrompt }]
-        }]
+        contents: [
+          {
+            parts: [{ text: fullPrompt }],
+          },
+        ],
       });
 
       const htmlContent = this.extractHTMLFromResponse(result.text || '');
-      
+
       if (!htmlContent) {
         return {
           success: false,
-          error: 'Failed to generate valid HTML content'
+          error: 'Failed to generate valid HTML content',
         };
       }
 
       return {
         success: true,
         htmlContent,
-        modelUsed: this.selectedModel
+        modelUsed: this.selectedModel,
       };
     } catch (error) {
       console.error('Enhanced AI App Generation Error:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error occurred'
+        error:
+          error instanceof Error ? error.message : 'Unknown error occurred',
       };
     }
   }
@@ -404,97 +419,131 @@ window.AIHelper = {
 Use these advanced capabilities to create truly intelligent and adaptive applications!`;
   }
 
-  private buildDomainExpertise(context: any, userQuestions?: Question[]): string {
+  private buildDomainExpertise(
+    context: any,
+    userQuestions?: Question[],
+  ): string {
     if (!context.includeCategories || !userQuestions?.length) {
       return '';
     }
 
-    const categories = [...new Set(userQuestions.map(q => q.category))];
+    const categories = [...new Set(userQuestions.map((q) => q.category))];
     const selectedCategories = context.selectedCategories || categories;
-    
+
     let expertise = '\nDOMAIN EXPERTISE CONTEXT:\n';
     expertise += `You are now also an expert in: ${selectedCategories.join(', ')}\n`;
-    
+
     // Add specific expertise based on categories
     selectedCategories.forEach((category: string) => {
-      const categoryQuestions = userQuestions.filter(q => q.category === category);
-      const difficulties = [...new Set(categoryQuestions.map(q => q.difficulty))];
-      const questionTypes = [...new Set(categoryQuestions.map(q => q.type))];
-      
+      const categoryQuestions = userQuestions.filter(
+        (q) => q.category === category,
+      );
+      const difficulties = [
+        ...new Set(categoryQuestions.map((q) => q.difficulty)),
+      ];
+      const questionTypes = [...new Set(categoryQuestions.map((q) => q.type))];
+
       expertise += `\n${category.toUpperCase()} EXPERTISE:`;
       expertise += `\n- Question types available: ${questionTypes.join(', ')}`;
       expertise += `\n- Difficulty levels: ${difficulties.join(', ')}`;
       expertise += `\n- Total questions: ${categoryQuestions.length}`;
-      
+
       // Add sample questions for context
       const sampleQuestions = categoryQuestions.slice(0, 3);
       if (sampleQuestions.length > 0) {
         expertise += `\n- Sample questions:`;
-        sampleQuestions.forEach(q => {
+        sampleQuestions.forEach((q) => {
           expertise += `\n  * ${q.question} (${q.difficulty})`;
         });
       }
     });
-    
-    expertise += '\n\nUse this domain knowledge to create highly relevant, educational content that addresses the specific topics and difficulty levels the user is working with.\n';
-    
+
+    expertise +=
+      '\n\nUse this domain knowledge to create highly relevant, educational content that addresses the specific topics and difficulty levels the user is working with.\n';
+
     return expertise;
   }
 
-  private buildEnhancedContextPrompt(context: any, userQuestions?: Question[], userMistakes?: Question[]): string {
+  private buildEnhancedContextPrompt(
+    context: any,
+    userQuestions?: Question[],
+    userMistakes?: Question[],
+  ): string {
     let contextPrompt = '\n=== USER CONTEXT ANALYSIS ===\n';
 
-    if (context.includeCategories && userQuestions && userQuestions.length > 0) {
-      const allCategories = [...new Set(userQuestions.map(q => q.category))];
+    if (
+      context.includeCategories &&
+      userQuestions &&
+      userQuestions.length > 0
+    ) {
+      const allCategories = [...new Set(userQuestions.map((q) => q.category))];
       const selectedCategories = context.selectedCategories || allCategories;
-      
+
       contextPrompt += `\nLEARNING FOCUS AREAS: ${selectedCategories.join(', ')}\n`;
       contextPrompt += `TOTAL AVAILABLE CATEGORIES: ${allCategories.join(', ')}\n`;
-      
+
       selectedCategories.forEach((category: string) => {
-        const categoryQuestions = userQuestions.filter(q => q.category === category);
-        const difficultyBreakdown = categoryQuestions.reduce((acc, q) => {
-          acc[q.difficulty] = (acc[q.difficulty] || 0) + 1;
-          return acc;
-        }, {} as Record<string, number>);
-        
+        const categoryQuestions = userQuestions.filter(
+          (q) => q.category === category,
+        );
+        const difficultyBreakdown = categoryQuestions.reduce(
+          (acc, q) => {
+            acc[q.difficulty] = (acc[q.difficulty] || 0) + 1;
+            return acc;
+          },
+          {} as Record<string, number>,
+        );
+
         contextPrompt += `\n${category.toUpperCase()} ANALYSIS:`;
         contextPrompt += `\n- Total questions: ${categoryQuestions.length}`;
-        contextPrompt += `\n- Difficulty breakdown: ${Object.entries(difficultyBreakdown).map(([diff, count]) => `${diff}: ${count}`).join(', ')}`;
-        
+        contextPrompt += `\n- Difficulty breakdown: ${Object.entries(
+          difficultyBreakdown,
+        )
+          .map(([diff, count]) => `${diff}: ${count}`)
+          .join(', ')}`;
+
         // Include a few representative questions
         const representativeQuestions = categoryQuestions
-          .sort((a, b) => ['easy', 'medium', 'hard'].indexOf(a.difficulty) - ['easy', 'medium', 'hard'].indexOf(b.difficulty))
+          .sort(
+            (a, b) =>
+              ['easy', 'medium', 'hard'].indexOf(a.difficulty) -
+              ['easy', 'medium', 'hard'].indexOf(b.difficulty),
+          )
           .slice(0, 5);
-        
+
         contextPrompt += `\n- Key topics covered:`;
-        representativeQuestions.forEach(q => {
+        representativeQuestions.forEach((q) => {
           contextPrompt += `\n  * ${q.question} [${q.difficulty}] - ${q.explanation || 'No explanation provided'}`;
         });
       });
-      
+
       contextPrompt += `\n\nINSTRUCTION: Create an application that helps users learn and practice these specific topics. Focus on the selected categories and create content that reinforces learning in these areas.`;
     }
 
     if (context.includeMistakes && userMistakes && userMistakes.length > 0) {
-      const mistakeCategories = [...new Set(userMistakes.map(q => q.category))];
-      const mistakesByCategory = mistakeCategories.reduce((acc, category) => {
-        acc[category] = userMistakes.filter(q => q.category === category);
-        return acc;
-      }, {} as Record<string, Question[]>);
-      
+      const mistakeCategories = [
+        ...new Set(userMistakes.map((q) => q.category)),
+      ];
+      const mistakesByCategory = mistakeCategories.reduce(
+        (acc, category) => {
+          acc[category] = userMistakes.filter((q) => q.category === category);
+          return acc;
+        },
+        {} as Record<string, Question[]>,
+      );
+
       contextPrompt += `\n\nLEARNING GAPS IDENTIFIED:\n`;
       contextPrompt += `Areas needing improvement: ${mistakeCategories.join(', ')}\n`;
-      
+
       Object.entries(mistakesByCategory).forEach(([category, mistakes]) => {
         contextPrompt += `\n${category.toUpperCase()} - MISTAKES TO ADDRESS:`;
-        mistakes.forEach(mistake => {
+        mistakes.forEach((mistake) => {
           contextPrompt += `\n- MISTAKE: ${mistake.question}`;
           contextPrompt += `\n  EXPLANATION: ${mistake.explanation || 'No explanation provided'}`;
           contextPrompt += `\n  DIFFICULTY: ${mistake.difficulty}`;
         });
       });
-      
+
       contextPrompt += `\n\nINSTRUCTION: Pay special attention to these mistake areas. Create targeted practice exercises, explanations, and reinforcement activities to help the user overcome these specific learning gaps.`;
     }
 
@@ -503,7 +552,7 @@ Use these advanced capabilities to create truly intelligent and adaptive applica
     }
 
     contextPrompt += '\n=== END CONTEXT ANALYSIS ===\n';
-    
+
     return contextPrompt;
   }
 
@@ -534,24 +583,27 @@ Use these advanced capabilities to create truly intelligent and adaptive applica
   }
 
   // Method to validate API key with different models
-  async validateApiKey(): Promise<{ valid: boolean; supportedModels: string[] }> {
+  async validateApiKey(): Promise<{
+    valid: boolean;
+    supportedModels: string[];
+  }> {
     const supportedModels: string[] = [];
-    
+
     for (const modelName of Object.keys(AVAILABLE_MODELS)) {
       try {
         await this.genAI.models.generateContent({
           model: modelName,
-          contents: [{ parts: [{ text: 'Hello' }] }]
+          contents: [{ parts: [{ text: 'Hello' }] }],
         });
         supportedModels.push(modelName);
       } catch (error) {
         console.warn(`Model ${modelName} not available:`, error);
       }
     }
-    
+
     return {
       valid: supportedModels.length > 0,
-      supportedModels
+      supportedModels,
     };
   }
 }

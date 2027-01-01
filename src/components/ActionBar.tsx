@@ -7,7 +7,7 @@ interface ActionBarProps {
 
 export default function ActionBar({
   children,
-  className = ""
+  className = '',
 }: ActionBarProps) {
   const baseClasses = `
     px-4 mb-4
@@ -15,9 +15,7 @@ export default function ActionBar({
 
   return (
     <div className={`${baseClasses} ${className}`}>
-      <div className="flex gap-2 justify-center flex-wrap">
-        {children}
-      </div>
+      <div className="flex gap-2 justify-center flex-wrap">{children}</div>
     </div>
   );
 }

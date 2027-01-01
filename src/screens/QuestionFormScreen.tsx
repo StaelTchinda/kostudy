@@ -3,7 +3,13 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { useCustomQuestions } from '../hooks/useCustomQuestions';
 import { useCategoryEmojis } from '../hooks/useCategoryEmojis';
-import { Question, QuestionType, MultipleChoiceQuestion, TrueFalseQuestion, FillInTheBlankQuestion } from '../types/question';
+import {
+  Question,
+  QuestionType,
+  MultipleChoiceQuestion,
+  TrueFalseQuestion,
+  FillInTheBlankQuestion,
+} from '../types/question';
 import { config } from '../config';
 import Header from '../components/Header';
 import CategoryEmojiMapping from '../components/CategoryEmojiMapping';
@@ -15,6 +21,7 @@ type QuestionFormData = {
   question: string;
   imageUrl?: string;
   explanation: string;
+  hint?: string;
   difficulty: 'easy' | 'medium' | 'hard';
   options: { value: string }[];
   correctAnswer: string;
@@ -32,7 +39,14 @@ export default function QuestionFormScreen() {
   const [isNewCategory, setIsNewCategory] = useState(false);
   const [showCategoryMapping, setShowCategoryMapping] = useState(false);
 
-  const { register, handleSubmit, control, watch, setValue, formState: { errors } } = useForm<QuestionFormData>({
+  const {
+    register,
+    handleSubmit,
+    control,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm<QuestionFormData>({
     defaultValues: {
       type: 'multiple-choice',
       difficulty: 'easy',
@@ -40,7 +54,7 @@ export default function QuestionFormScreen() {
       correctAnswer: '',
       correctAnswers: [],
       correctBooleanAnswer: 'true',
-    }
+    },
   });
 
   const questionType = watch('type');
@@ -50,7 +64,7 @@ export default function QuestionFormScreen() {
     // Check if the category is new
     if (categoryValue && !isEditing) {
       const isExistingCategory = Object.keys(emojis).some(
-        key => key.toLowerCase() === categoryValue.toLowerCase()
+        (key) => key.toLowerCase() === categoryValue.toLowerCase(),
       );
       setIsNewCategory(!isExistingCategory);
     } else {
@@ -60,29 +74,36 @@ export default function QuestionFormScreen() {
 
   const { fields, append, remove } = useFieldArray({
     control,
-    name: 'options'
+    name: 'options',
   });
 
   useEffect(() => {
     if (isEditing) {
-      const questionToEdit = customQuestions.find(q => q.id === questionId);
+      const questionToEdit = customQuestions.find((q) => q.id === questionId);
       if (questionToEdit) {
         setValue('type', questionToEdit.type);
         setValue('category', questionToEdit.category);
         setValue('question', questionToEdit.question);
         setValue('imageUrl', questionToEdit.imageUrl);
         setValue('explanation', questionToEdit.explanation);
+        setValue('hint', questionToEdit.hint);
         setValue('difficulty', questionToEdit.difficulty);
 
         if (questionToEdit.type === 'multiple-choice') {
-          setValue('options', questionToEdit.options.map(o => ({ value: o })));
+          setValue(
+            'options',
+            questionToEdit.options.map((o) => ({ value: o })),
+          );
           if (Array.isArray(questionToEdit.correctAnswer)) {
             setValue('correctAnswers', questionToEdit.correctAnswer);
           } else {
             setValue('correctAnswer', questionToEdit.correctAnswer);
           }
         } else if (questionToEdit.type === 'true-false') {
-          setValue('correctBooleanAnswer', questionToEdit.correctAnswer ? 'true' : 'false');
+          setValue(
+            'correctBooleanAnswer',
+            questionToEdit.correctAnswer ? 'true' : 'false',
+          );
         } else if (questionToEdit.type === 'fill-in-the-blank') {
           setValue('correctAnswer', questionToEdit.correctAnswer);
         }
@@ -106,9 +127,13 @@ export default function QuestionFormScreen() {
           question: data.question,
           imageUrl: data.imageUrl,
           explanation: data.explanation,
+          hint: data.hint?.trim() || undefined,
           difficulty: data.difficulty,
-          options: data.options.map(o => o.value),
-          correctAnswer: data.correctAnswers.length > 1 ? data.correctAnswers : data.correctAnswer,
+          options: data.options.map((o) => o.value),
+          correctAnswer:
+            data.correctAnswers.length > 1
+              ? data.correctAnswers
+              : data.correctAnswer,
         } as Omit<MultipleChoiceQuestion, 'id' | 'source'>;
         break;
       case 'true-false':
@@ -118,6 +143,7 @@ export default function QuestionFormScreen() {
           question: data.question,
           imageUrl: data.imageUrl,
           explanation: data.explanation,
+          hint: data.hint?.trim() || undefined,
           difficulty: data.difficulty,
           correctAnswer: data.correctBooleanAnswer === 'true',
         } as Omit<TrueFalseQuestion, 'id' | 'source'>;
@@ -129,16 +155,21 @@ export default function QuestionFormScreen() {
           question: data.question,
           imageUrl: data.imageUrl,
           explanation: data.explanation,
+          hint: data.hint?.trim() || undefined,
           difficulty: data.difficulty,
           correctAnswer: data.correctAnswer,
         } as Omit<FillInTheBlankQuestion, 'id' | 'source'>;
         break;
       default:
-        throw new Error("Invalid question type");
+        throw new Error('Invalid question type');
     }
 
     if (isEditing && questionId) {
-      updateQuestion({ ...questionData, id: questionId, source: 'custom' } as Question);
+      updateQuestion({
+        ...questionData,
+        id: questionId,
+        source: 'custom',
+      } as Question);
     } else {
       addQuestion(questionData);
     }
@@ -175,7 +206,10 @@ export default function QuestionFormScreen() {
         {/* Question Type */}
         <div>
           <label className="label">Question Type</label>
-          <select {...register('type')} className="select select-bordered w-full">
+          <select
+            {...register('type')}
+            className="select select-bordered w-full"
+          >
             <option value="multiple-choice">Multiple Choice</option>
             <option value="true-false">True/False</option>
             <option value="fill-in-the-blank">Fill in the Blank</option>
@@ -199,7 +233,9 @@ export default function QuestionFormScreen() {
               View Mapping
             </button>
           </div>
-          {errors.category && <p className="text-error text-sm mt-1">{errors.category.message}</p>}
+          {errors.category && (
+            <p className="text-error text-sm mt-1">{errors.category.message}</p>
+          )}
         </div>
 
         {/* Category Emoji (only for new categories) */}
@@ -207,26 +243,40 @@ export default function QuestionFormScreen() {
           <div>
             <label className="label">Category Emoji</label>
             <input
-              {...register('categoryEmoji', { required: 'Emoji is required for new categories' })}
+              {...register('categoryEmoji', {
+                required: 'Emoji is required for new categories',
+              })}
               className="input input-bordered w-full"
               placeholder="Enter an emoji for this new category"
             />
-            {errors.categoryEmoji && <p className="text-error text-sm mt-1">{errors.categoryEmoji.message}</p>}
+            {errors.categoryEmoji && (
+              <p className="text-error text-sm mt-1">
+                {errors.categoryEmoji.message}
+              </p>
+            )}
           </div>
         )}
 
         {/* Question */}
         <div>
           <label className="label">Question</label>
-          <textarea {...register('question', { required: 'Question is required' })} className="textarea textarea-bordered w-full" />
-          {errors.question && <p className="text-error text-sm mt-1">{errors.question.message}</p>}
+          <textarea
+            {...register('question', { required: 'Question is required' })}
+            className="textarea textarea-bordered w-full"
+          />
+          {errors.question && (
+            <p className="text-error text-sm mt-1">{errors.question.message}</p>
+          )}
         </div>
 
         {/* Image URL */}
         {config.quizFeatures.enableQuestionImage && (
           <div>
             <label className="label">Image URL (Optional)</label>
-            <input {...register('imageUrl')} className="input input-bordered w-full" />
+            <input
+              {...register('imageUrl')}
+              className="input input-bordered w-full"
+            />
           </div>
         )}
 
@@ -237,30 +287,72 @@ export default function QuestionFormScreen() {
             {config.quizFeatures.enableMultiSelect && (
               <div className="form-control">
                 <label className="label cursor-pointer">
-                  <span className="label-text">Allow multiple correct answers</span>
-                  <input type="checkbox" className="toggle toggle-primary" {...register('isMultiCorrect')} />
+                  <span className="label-text">
+                    Allow multiple correct answers
+                  </span>
+                  <input
+                    type="checkbox"
+                    className="toggle toggle-primary"
+                    {...register('isMultiCorrect')}
+                  />
                 </label>
               </div>
             )}
             {fields.map((field, index) => (
               <div key={field.id} className="flex items-center space-x-2 mb-2">
-                {watch('isMultiCorrect') && config.quizFeatures.enableMultiSelect ? (
-                  <input type="checkbox" {...register(`correctAnswers`)} value={watch(`options.${index}.value`)} className="checkbox checkbox-primary" />
+                {watch('isMultiCorrect') &&
+                config.quizFeatures.enableMultiSelect ? (
+                  <input
+                    type="checkbox"
+                    {...register(`correctAnswers`)}
+                    value={watch(`options.${index}.value`)}
+                    className="checkbox checkbox-primary"
+                  />
                 ) : (
-                  <input type="radio" {...register(`correctAnswer`)} value={watch(`options.${index}.value`)} className="radio radio-primary" />
+                  <input
+                    type="radio"
+                    {...register(`correctAnswer`)}
+                    value={watch(`options.${index}.value`)}
+                    className="radio radio-primary"
+                  />
                 )}
-                <input {...register(`options.${index}.value`, { required: 'Option is required' })} className="input input-bordered w-full" placeholder={config.quizFeatures.enableImageOptions ? "Enter option text or image URL" : "Enter option text"} />
-                <button type="button" onClick={() => remove(index)} className="btn btn-error btn-sm">Remove</button>
+                <input
+                  {...register(`options.${index}.value`, {
+                    required: 'Option is required',
+                  })}
+                  className="input input-bordered w-full"
+                  placeholder={
+                    config.quizFeatures.enableImageOptions
+                      ? 'Enter option text or image URL'
+                      : 'Enter option text'
+                  }
+                />
+                <button
+                  type="button"
+                  onClick={() => remove(index)}
+                  className="btn btn-error btn-sm"
+                >
+                  Remove
+                </button>
               </div>
             ))}
-            <button type="button" onClick={() => append({ value: '' })} className="btn btn-sm mt-2">Add Option</button>
+            <button
+              type="button"
+              onClick={() => append({ value: '' })}
+              className="btn btn-sm mt-2"
+            >
+              Add Option
+            </button>
           </div>
         )}
 
         {questionType === 'true-false' && (
           <div>
             <label className="label">Correct Answer</label>
-            <select {...register('correctBooleanAnswer')} className="select select-bordered w-full">
+            <select
+              {...register('correctBooleanAnswer')}
+              className="select select-bordered w-full"
+            >
               <option value="true">True</option>
               <option value="false">False</option>
             </select>
@@ -270,30 +362,66 @@ export default function QuestionFormScreen() {
         {questionType === 'fill-in-the-blank' && (
           <div>
             <label className="label">Correct Answer</label>
-            <input {...register('correctAnswer', { required: 'Correct answer is required' })} className="input input-bordered w-full" />
+            <input
+              {...register('correctAnswer', {
+                required: 'Correct answer is required',
+              })}
+              className="input input-bordered w-full"
+            />
           </div>
         )}
 
         {/* Explanation */}
         <div>
           <label className="label">Explanation</label>
-          <textarea {...register('explanation', { required: 'Explanation is required' })} className="textarea textarea-bordered w-full" />
-          <p className="text-xs text-base-content/70 mt-1">💡 Supports Markdown formatting for rich text, links, and lists</p>
-          {errors.explanation && <p className="text-error text-sm mt-1">{errors.explanation.message}</p>}
+          <textarea
+            {...register('explanation', {
+              required: 'Explanation is required',
+            })}
+            className="textarea textarea-bordered w-full"
+          />
+          <p className="text-xs text-base-content/70 mt-1">
+            💡 Supports Markdown formatting for rich text, links, and lists
+          </p>
+          {errors.explanation && (
+            <p className="text-error text-sm mt-1">
+              {errors.explanation.message}
+            </p>
+          )}
+        </div>
+
+        {/* Hint */}
+        <div>
+          <label className="label">Hint (Optional)</label>
+          <textarea
+            {...register('hint')}
+            className="textarea textarea-bordered w-full"
+            placeholder="Optional hint shown before answering (without giving away the full solution)"
+          />
+          <p className="text-xs text-base-content/70 mt-1">
+            Supports Markdown formatting. If empty, Kostudy shows a small
+            automatic cue.
+          </p>
         </div>
 
         {/* Difficulty */}
         <div>
           <label className="label">Difficulty</label>
-          <select {...register('difficulty')} className="select select-bordered w-full">
+          <select
+            {...register('difficulty')}
+            className="select select-bordered w-full"
+          >
             <option value="easy">Easy</option>
             <option value="medium">Medium</option>
             <option value="hard">Hard</option>
           </select>
         </div>
 
-        <button type="submit" className="btn btn-primary w-full rounded-2xl border-b-4 border-primary-focus
-                  hover:shadow-elevated active:translate-y-0.5 transition-all duration-150">
+        <button
+          type="submit"
+          className="btn btn-primary w-full rounded-2xl border-b-4 border-primary-focus
+                  hover:shadow-elevated active:translate-y-0.5 transition-all duration-150"
+        >
           {isEditing ? 'Save Changes' : 'Create Question'}
         </button>
       </form>

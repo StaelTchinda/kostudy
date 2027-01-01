@@ -10,7 +10,7 @@ interface ContextSelectorProps {
 const ContextSelector: React.FC<ContextSelectorProps> = ({
   context,
   onChange,
-  availableCategories
+  availableCategories,
 }) => {
   const { t } = useLanguage();
 
@@ -18,14 +18,14 @@ const ContextSelector: React.FC<ContextSelectorProps> = ({
     onChange({
       ...context,
       includeCategories,
-      selectedCategories: includeCategories ? [] : undefined
+      selectedCategories: includeCategories ? [] : undefined,
     });
   };
 
   const handleMistakesToggle = (includeMistakes: boolean) => {
     onChange({
       ...context,
-      includeMistakes
+      includeMistakes,
     });
   };
 
@@ -33,17 +33,19 @@ const ContextSelector: React.FC<ContextSelectorProps> = ({
     const currentSelected = context.selectedCategories || [];
     const newSelected = selected
       ? [...currentSelected, category]
-      : currentSelected.filter(c => c !== category);
-    
+      : currentSelected.filter((c) => c !== category);
+
     onChange({
       ...context,
-      selectedCategories: newSelected
+      selectedCategories: newSelected,
     });
   };
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold">{t('aiGenerator.context.title')}</h3>
+      <h3 className="text-lg font-semibold">
+        {t('aiGenerator.context.title')}
+      </h3>
       <p className="text-sm text-base-content/70">
         {t('aiGenerator.context.description')}
       </p>
@@ -76,24 +78,32 @@ const ContextSelector: React.FC<ContextSelectorProps> = ({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-32 overflow-y-auto">
             {availableCategories.map((category) => (
-              <label key={category} className="label cursor-pointer justify-start">
+              <label
+                key={category}
+                className="label cursor-pointer justify-start"
+              >
                 <input
                   type="checkbox"
                   className="checkbox checkbox-sm checkbox-primary mr-2"
-                  checked={context.selectedCategories?.includes(category) || false}
-                  onChange={(e) => handleCategorySelect(category, e.target.checked)}
+                  checked={
+                    context.selectedCategories?.includes(category) || false
+                  }
+                  onChange={(e) =>
+                    handleCategorySelect(category, e.target.checked)
+                  }
                 />
                 <span className="label-text text-sm">{category}</span>
               </label>
             ))}
           </div>
-          {context.selectedCategories && context.selectedCategories.length > 0 && (
-            <div className="text-xs text-primary">
-              {t('aiGenerator.context.selectedCount', { 
-                count: context.selectedCategories.length 
-              })}
-            </div>
-          )}
+          {context.selectedCategories &&
+            context.selectedCategories.length > 0 && (
+              <div className="text-xs text-primary">
+                {t('aiGenerator.context.selectedCount', {
+                  count: context.selectedCategories.length,
+                })}
+              </div>
+            )}
         </div>
       )}
 
@@ -126,12 +136,13 @@ const ContextSelector: React.FC<ContextSelectorProps> = ({
           <div className="text-xs text-base-content/70 space-y-1">
             {context.includeCategories && (
               <div>
-                • {context.selectedCategories && context.selectedCategories.length > 0
-                  ? t('aiGenerator.context.summaryCategories', { 
-                      categories: context.selectedCategories.join(', ') 
+                •{' '}
+                {context.selectedCategories &&
+                context.selectedCategories.length > 0
+                  ? t('aiGenerator.context.summaryCategories', {
+                      categories: context.selectedCategories.join(', '),
                     })
-                  : t('aiGenerator.context.summaryAllCategories')
-                }
+                  : t('aiGenerator.context.summaryAllCategories')}
               </div>
             )}
             {context.includeMistakes && (

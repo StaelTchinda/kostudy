@@ -1,7 +1,14 @@
 export type AchievementTier = 'bronze' | 'silver' | 'gold' | 'platinum';
 
 export interface AchievementCriteria {
-  type: 'questions_answered' | 'correct_answers' | 'streak' | 'categories_completed' | 'perfect_score' | 'mistakes_reviewed' | 'speed';
+  type:
+    | 'questions_answered'
+    | 'correct_answers'
+    | 'streak'
+    | 'categories_completed'
+    | 'perfect_score'
+    | 'mistakes_reviewed'
+    | 'speed';
   value: number;
   category?: string;
 }
@@ -32,5 +39,5 @@ export const ACHIEVEMENT_TIER_KEYS: Record<AchievementTier, string> = {
   bronze: 'achievementTiers.bronze',
   silver: 'achievementTiers.silver',
   gold: 'achievementTiers.gold',
-  platinum: 'achievementTiers.platinum'
+  platinum: 'achievementTiers.platinum',
 };

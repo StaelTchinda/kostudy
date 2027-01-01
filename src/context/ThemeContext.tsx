@@ -1,4 +1,11 @@
-import { createContext, useContext, useState, useEffect, useMemo, ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useMemo,
+  ReactNode,
+} from 'react';
 import { config } from '../config';
 
 interface DesignTokens {
@@ -39,26 +46,26 @@ interface DesignTokens {
     primary: string;
     primaryHover: string;
     primaryContent: string;
-    
+
     // Secondary palette
     secondary: string;
     secondaryHover: string;
     secondaryContent: string;
-    
+
     // Accent colors
     accent: string;
     accentHover: string;
     accentContent: string;
-    
+
     // Backgrounds
     background: string;
     surface: string;
-    
+
     // Text colors
     text: string;
     textMuted: string;
     textSubtle: string;
-    
+
     // Status colors
     success: string;
     successHover: string;
@@ -68,7 +75,7 @@ interface DesignTokens {
     errorHover: string;
     info: string;
     infoHover: string;
-    
+
     // Border colors
     border: string;
     borderHover: string;
@@ -130,7 +137,7 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme(prevTheme => (prevTheme === 'light' ? 'dark' : 'light'));
+    setTheme((prevTheme) => (prevTheme === 'light' ? 'dark' : 'light'));
   };
 
   const generateDesignTokens = (): DesignTokens => {
@@ -154,7 +161,8 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
         h4: '1.5rem',
         body: '1rem',
         caption: '0.875rem',
-        fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif',
+        fontFamily:
+          '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif',
         lineHeight: {
           body: 1.5,
           heading: 1.2,
@@ -172,26 +180,26 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
         primary: config.primaryColor,
         primaryHover: theme === 'dark' ? '#059669' : '#047857',
         primaryContent: theme === 'dark' ? '#ffffff' : '#ffffff',
-        
+
         // Secondary palette
         secondary: '#f59e0b',
         secondaryHover: theme === 'dark' ? '#d97706' : '#b45309',
         secondaryContent: theme === 'dark' ? '#ffffff' : '#ffffff',
-        
+
         // Accent colors
         accent: '#ec4899',
         accentHover: theme === 'dark' ? '#db2777' : '#be185d',
         accentContent: theme === 'dark' ? '#ffffff' : '#ffffff',
-        
+
         // Backgrounds
         background: theme === 'dark' ? '#1a1a1a' : '#f5f5f5',
         surface: theme === 'dark' ? '#262626' : '#ffffff',
-        
+
         // Text colors
         text: theme === 'dark' ? '#e0e0e0' : '#333333',
         textMuted: theme === 'dark' ? '#aaaaaa' : '#666666',
         textSubtle: theme === 'dark' ? '#777777' : '#999999',
-        
+
         // Status colors
         success: '#4caf50',
         successHover: theme === 'dark' ? '#388e3c' : '#2e7d32',
@@ -201,7 +209,7 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
         errorHover: theme === 'dark' ? '#d32f2f' : '#b71c1c',
         info: '#3b82f6',
         infoHover: theme === 'dark' ? '#2563eb' : '#1d4ed8',
-        
+
         // Border colors
         border: theme === 'dark' ? '#3f3f3f' : '#e0e0e0',
         borderHover: theme === 'dark' ? '#555555' : '#cccccc',
@@ -241,9 +249,7 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
   };
 
   return (
-    <ThemeContext.Provider value={value}>
-      {children}
-    </ThemeContext.Provider>
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
   );
 };
 

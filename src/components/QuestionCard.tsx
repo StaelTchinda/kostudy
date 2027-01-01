@@ -15,15 +15,17 @@ export default function QuestionCard({
   isSelected,
   onSelect,
   onEdit,
-  onDelete
+  onDelete,
 }: QuestionCardProps) {
   const baseClasses = `
     p-4 bg-base-100 rounded-2xl shadow-lg flex items-start
     hover:bg-base-200 transition-all duration-300 ease-in-out
     border-2 border-b-4 border-base-300 transform hover:-translate-y-1
   `;
-  
-  const selectedClasses = isSelected ? 'ring-2 ring-primary border-primary' : '';
+
+  const selectedClasses = isSelected
+    ? 'ring-2 ring-primary border-primary'
+    : '';
 
   return (
     <div className={`${baseClasses} ${selectedClasses}`}>
@@ -34,7 +36,9 @@ export default function QuestionCard({
         onChange={() => onSelect(question.id)}
       />
       <div className="flex-grow">
-        <p className="font-semibold text-base-content text-sm sm:text-base">{question.question}</p>
+        <p className="font-semibold text-base-content text-sm sm:text-base">
+          {question.question}
+        </p>
         <div className="flex flex-wrap gap-2 items-center mt-2 text-sm text-base-content/80">
           <span className="badge badge-ghost">{question.category}</span>
           <span className="badge badge-outline">{question.difficulty}</span>

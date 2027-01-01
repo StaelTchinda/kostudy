@@ -8,19 +8,35 @@ import { humanSystemsQuestions } from '../data/humanSystemsQuestions';
 import { frontierFoundationsQuestions } from '../data/frontierFoundationsQuestions';
 import { crossDomainLessons } from '../data/crossDomainLessons';
 import { questionConceptMap } from '../data/questionConceptMap';
-import { assertValidCurriculum, validateQuestionMappings } from '../utils/curriculumValidation';
+import {
+  assertValidCurriculum,
+  validateQuestionMappings,
+} from '../utils/curriculumValidation';
 import { useCustomQuestions } from './useCustomQuestions';
 
-const curriculumQuestions = [...crossDomainQuestions, ...expansionQuestions, ...advancedQuestions, ...humanSystemsQuestions, ...frontierFoundationsQuestions];
+const curriculumQuestions = [
+  ...crossDomainQuestions,
+  ...expansionQuestions,
+  ...advancedQuestions,
+  ...humanSystemsQuestions,
+  ...frontierFoundationsQuestions,
+];
 
 assertValidCurriculum(
-  validateQuestionMappings(crossDomainLessons, curriculumQuestions, questionConceptMap),
+  validateQuestionMappings(
+    crossDomainLessons,
+    curriculumQuestions,
+    questionConceptMap,
+  ),
   'Cross-domain retrieval bank',
 );
 
-export const builtInQuestions: Question[] = [...defaultQuestions, ...curriculumQuestions].map((question) => ({ ...question, source: 'default' }));
+export const builtInQuestions: Question[] = [
+  ...defaultQuestions,
+  ...curriculumQuestions,
+].map((question) => ({ ...question, source: 'default' }));
 
-export const shuffle = <T,>(items: T[]): T[] => {
+export const shuffle = <T>(items: T[]): T[] => {
   const result = [...items];
   for (let index = result.length - 1; index > 0; index -= 1) {
     const swap = Math.floor(Math.random() * (index + 1));
@@ -34,7 +50,9 @@ export const useQuestions = () => {
   const data = useMemo(() => {
     const byId = new Map<string, Question>();
     builtInQuestions.forEach((question) => byId.set(question.id, question));
-    customQuestions.forEach((question) => byId.set(question.id, { ...question, source: 'custom' }));
+    customQuestions.forEach((question) =>
+      byId.set(question.id, { ...question, source: 'custom' }),
+    );
     const allQuestions = Array.from(byId.values());
     const grouped = new Map<string, Question[]>();
     allQuestions.forEach((question) => {
@@ -43,20 +61,31 @@ export const useQuestions = () => {
       grouped.set(question.category, list);
     });
     const order = ['easy', 'medium', 'hard'];
-    grouped.forEach((list) => list.sort((a, b) => order.indexOf(a.difficulty) - order.indexOf(b.difficulty)));
+    grouped.forEach((list) =>
+      list.sort(
+        (a, b) => order.indexOf(a.difficulty) - order.indexOf(b.difficulty),
+      ),
+    );
     return {
       allQuestions,
       categories: Array.from(grouped.keys()),
       grouped,
-      counts: Object.fromEntries(Array.from(grouped.entries()).map(([category, list]) => [category, list.length])),
+      counts: Object.fromEntries(
+        Array.from(grouped.entries()).map(([category, list]) => [
+          category,
+          list.length,
+        ]),
+      ),
     };
   }, [customQuestions]);
 
   return {
     allQuestions: data.allQuestions,
     getCategories: () => data.categories,
-    getQuestionsByCategory: (category: string) => data.grouped.get(category) || [],
+    getQuestionsByCategory: (category: string) =>
+      data.grouped.get(category) || [],
     getQuestionsCountByCategory: () => data.counts,
-    getRandomQuestions: (count = 10) => shuffle(data.allQuestions).slice(0, count),
+    getRandomQuestions: (count = 10) =>
+      shuffle(data.allQuestions).slice(0, count),
   };
 };

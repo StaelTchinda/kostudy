@@ -26,7 +26,7 @@ class SoundManager {
       preload: true,
       onloaderror: (error: any) => {
         console.warn(`Failed to load correct sound:`, error);
-      }
+      },
     });
 
     this.sounds.incorrect = new Howl({
@@ -35,7 +35,7 @@ class SoundManager {
       preload: true,
       onloaderror: (error: any) => {
         console.warn(`Failed to load incorrect sound:`, error);
-      }
+      },
     });
 
     this.sounds.levelComplete = new Howl({
@@ -44,7 +44,7 @@ class SoundManager {
       preload: true,
       onloaderror: (error: any) => {
         console.warn(`Failed to load level complete sound:`, error);
-      }
+      },
     });
 
     this.sounds.streak = new Howl({
@@ -53,14 +53,14 @@ class SoundManager {
       preload: true,
       onloaderror: (error: any) => {
         console.warn(`Failed to load streak sound:`, error);
-      }
+      },
     });
   }
 
   // Play a specific sound
   play(soundType: SoundType) {
     if (!this.soundEnabled) return;
-    
+
     try {
       const sound = this.sounds[soundType];
       if (sound) {

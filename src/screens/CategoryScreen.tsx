@@ -1,35 +1,61 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ShieldCheckIcon, StarIcon, TrophyIcon } from '@heroicons/react/24/outline';
+import {
+  ShieldCheckIcon,
+  StarIcon,
+  TrophyIcon,
+} from '@heroicons/react/24/outline';
 import { useQuiz } from '../context/QuizContext';
 import { usePersonalContent } from '../hooks/usePersonalContent';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useLanguage } from '../context/LanguageContext';
-import { LessonProgressState, getLessonCompletion } from '../utils/lessonProgress';
+import {
+  LessonProgressState,
+  getLessonCompletion,
+} from '../utils/lessonProgress';
 import Header from '../components/Header';
 import LessonCard from '../components/lessons/LessonCard';
 
-interface Progress { [key: string]: { [key: string]: { completed: number; correct: number } } }
-const difficultyIcons = { easy: StarIcon, medium: ShieldCheckIcon, hard: TrophyIcon };
+interface Progress {
+  [key: string]: { [key: string]: { completed: number; correct: number } };
+}
+const difficultyIcons = {
+  easy: StarIcon,
+  medium: ShieldCheckIcon,
+  hard: TrophyIcon,
+};
 
 export default function CategoryScreen() {
   const navigate = useNavigate();
   const { categoryId = '' } = useParams();
   const { setCurrentQuiz } = useQuiz();
   const [progress] = useLocalStorage<Progress>('quizProgress', {});
-  const [lessonProgress] = useLocalStorage<LessonProgressState>('lessonProgress', {});
+  const [lessonProgress] = useLocalStorage<LessonProgressState>(
+    'lessonProgress',
+    {},
+  );
   const { personalQuestions, personalLessons } = usePersonalContent();
   const { t } = useLanguage();
-  const questions = personalQuestions.filter((question) => question.category === categoryId);
-  const relatedLessons = personalLessons.filter((lesson) => lesson.relatedCategory === categoryId);
-  const difficulties = [...new Set(questions.map((question) => question.difficulty))];
+  const questions = personalQuestions.filter(
+    (question) => question.category === categoryId,
+  );
+  const relatedLessons = personalLessons.filter(
+    (lesson) => lesson.relatedCategory === categoryId,
+  );
+  const difficulties = [
+    ...new Set(questions.map((question) => question.difficulty)),
+  ];
 
   if (!questions.length && !relatedLessons.length) {
     return (
       <div className="pb-24 pt-4">
         <Header title={categoryId.replace(/_/g, ' ')} />
         <div className="px-4 py-8 text-center">
-          <p className="text-base-content/70">This topic has no items in your Learn space yet.</p>
-          <Link to="/marketplace" className="btn btn-primary mt-4">Browse Marketplace</Link>
+          <p className="text-base-content/70">
+            This topic has no items in your Learn space yet.
+          </p>
+          <Link to="/marketplace" className="btn btn-primary mt-4">
+            Browse Marketplace
+          </Link>
         </div>
       </div>
     );
@@ -41,14 +67,21 @@ export default function CategoryScreen() {
       <div className="space-y-9 px-4">
         {relatedLessons.length > 0 && (
           <section>
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary">Learn the model</p>
-            <h2 className="mt-1 text-xl font-bold">Understand before you test it</h2>
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+              Learn the model
+            </p>
+            <h2 className="mt-1 text-xl font-bold">
+              Understand before you test it
+            </h2>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               {relatedLessons.map((lesson) => (
                 <LessonCard
                   key={lesson.id}
                   lesson={lesson}
-                  completion={getLessonCompletion(lesson, lessonProgress[lesson.id])}
+                  completion={getLessonCompletion(
+                    lesson,
+                    lessonProgress[lesson.id],
+                  )}
                   compact
                 />
               ))}
@@ -57,44 +90,75 @@ export default function CategoryScreen() {
         )}
 
         <section>
-          <p className="text-xs font-semibold uppercase tracking-wider text-secondary">Practice</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-secondary">
+            Practice
+          </p>
           <h2 className="mt-1 text-xl font-bold">Retrieve by difficulty</h2>
           {difficulties.length > 0 ? (
             <>
               <p className="mt-2 text-sm leading-6 text-base-content/65">
-                Use questions in your Learn space to check whether the idea survives without the lesson in front of you.
+                Use questions in your Learn space to check whether the idea
+                survives without the lesson in front of you.
               </p>
               <div className="mt-4 space-y-3">
                 {difficulties.map((difficulty) => {
-                  const list = questions.filter((question) => question.difficulty === difficulty);
-                  const done = Math.min(progress[categoryId]?.[difficulty]?.completed || 0, list.length);
-                  const percent = list.length ? Math.round(done / list.length * 100) : 0;
+                  const list = questions.filter(
+                    (question) => question.difficulty === difficulty,
+                  );
+                  const done = Math.min(
+                    progress[categoryId]?.[difficulty]?.completed || 0,
+                    list.length,
+                  );
+                  const percent = list.length
+                    ? Math.round((done / list.length) * 100)
+                    : 0;
                   const Icon = difficultyIcons[difficulty];
                   return (
                     <button
                       key={difficulty}
                       type="button"
                       onClick={() => {
-                        setCurrentQuiz({ category: categoryId, difficulty, progress: 0, score: 0, currentLevel: `${categoryId}_${difficulty}` });
+                        setCurrentQuiz({
+                          category: categoryId,
+                          difficulty,
+                          progress: 0,
+                          score: 0,
+                          currentLevel: `${categoryId}_${difficulty}`,
+                        });
                         navigate('/quiz');
                       }}
                       className="w-full rounded-2xl border border-base-300 bg-base-100 p-4 text-left shadow-sm transition hover:border-primary/35 hover:shadow-md sm:p-5"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="rounded-xl bg-primary/10 p-2.5"><Icon className="h-5 w-5 text-primary" /></div>
+                        <div className="rounded-xl bg-primary/10 p-2.5">
+                          <Icon className="h-5 w-5 text-primary" />
+                        </div>
                         <div className="flex-1">
                           <div className="flex items-center justify-between gap-3">
-                            <h3 className="font-bold">{difficulty.charAt(0).toUpperCase() + difficulty.slice(1)} practice</h3>
-                            <span className="text-xs text-base-content/55">{list.length} questions</span>
+                            <h3 className="font-bold">
+                              {difficulty.charAt(0).toUpperCase() +
+                                difficulty.slice(1)}{' '}
+                              practice
+                            </h3>
+                            <span className="text-xs text-base-content/55">
+                              {list.length} questions
+                            </span>
                           </div>
-                          <p className="mt-1 text-sm text-base-content/65">{t(`difficultyDescriptions.${difficulty}`)}</p>
+                          <p className="mt-1 text-sm text-base-content/65">
+                            {t(`difficultyDescriptions.${difficulty}`)}
+                          </p>
                         </div>
                       </div>
                       <div className="mt-4 flex items-center gap-3">
                         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-base-200">
-                          <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+                          <div
+                            className="h-full rounded-full bg-primary"
+                            style={{ width: `${percent}%` }}
+                          />
                         </div>
-                        <span className="w-10 text-right text-xs text-base-content/55">{percent}%</span>
+                        <span className="w-10 text-right text-xs text-base-content/55">
+                          {percent}%
+                        </span>
                       </div>
                     </button>
                   );
@@ -103,7 +167,14 @@ export default function CategoryScreen() {
             </>
           ) : (
             <p className="mt-2 text-sm text-base-content/65">
-              No practice questions for this topic yet. <Link to="/marketplace" className="font-semibold text-primary underline">Add some from Marketplace</Link>.
+              No practice questions for this topic yet.{' '}
+              <Link
+                to="/marketplace"
+                className="font-semibold text-primary underline"
+              >
+                Add some from Marketplace
+              </Link>
+              .
             </p>
           )}
         </section>

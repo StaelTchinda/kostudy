@@ -10,45 +10,65 @@ export const curriculumPaths: CurriculumPath[] = [
   {
     id: 'change-through-time',
     title: 'How systems change through time',
-    description: 'Move from one object in motion to chemical balance, population change, and a planet-scale energy system.',
+    description:
+      'Move from one object in motion to chemical balance, population change, and a planet-scale energy system.',
     lessonIds: [
       'a-throw-is-two-motions',
       'equilibrium-never-stands-still',
       'selection-changes-populations',
       'climate-starts-with-an-energy-budget',
     ],
-    outcome: 'Recognize state, rate, feedback, balance, and change across very different scientific systems.',
+    outcome:
+      'Recognize state, rate, feedback, balance, and change across very different scientific systems.',
   },
   {
     id: 'signals-decisions-patterns',
     title: 'Signals, decisions, and hidden structure',
-    description: 'Start with evidence, then study market coordination, explicit algorithms, and rhythmic ratios.',
+    description:
+      'Start with evidence, then study market coordination, explicit algorithms, and rhythmic ratios.',
     lessonIds: [
       'evidence-changes-belief',
       'price-is-a-coordination-signal',
       'sorting-makes-procedure-visible',
       'rhythm-is-division-through-time',
     ],
-    outcome: 'Separate observations from interpretation and uncover the procedure or structure underneath an outcome.',
+    outcome:
+      'Separate observations from interpretation and uncover the procedure or structure underneath an outcome.',
   },
   {
     id: 'growth-feedback-limits',
     title: 'Growth, feedback, and limits',
-    description: 'Move from pure exponential structure to money over time, coupled ecology, and planetary constraints.',
-    lessonIds: ['exponential-growth-is-repeated-multiplication', 'compound-interest-is-time-multiplying', 'predators-and-prey-create-cycles', 'climate-starts-with-an-energy-budget'],
-    outcome: 'Recognize multiplicative growth, delayed feedback, purchasing-power changes, and limits that stop simple curves continuing forever.',
+    description:
+      'Move from pure exponential structure to money over time, coupled ecology, and planetary constraints.',
+    lessonIds: [
+      'exponential-growth-is-repeated-multiplication',
+      'compound-interest-is-time-multiplying',
+      'predators-and-prey-create-cycles',
+      'climate-starts-with-an-energy-budget',
+    ],
+    outcome:
+      'Recognize multiplicative growth, delayed feedback, purchasing-power changes, and limits that stop simple curves continuing forever.',
   },
   {
     id: 'rules-motion-evidence',
     title: 'Rules, motion, and evidence',
-    description: 'Connect formal logic to algorithms, projectile decomposition, orbital motion, and evidence-based updating.',
-    lessonIds: ['truth-tables-expose-rule-structure', 'sorting-makes-procedure-visible', 'a-throw-is-two-motions', 'orbits-are-falling-sideways', 'evidence-changes-belief'],
-    outcome: 'Separate rule structure from factual evidence and see how explicit update rules generate complex outcomes.',
+    description:
+      'Connect formal logic to algorithms, projectile decomposition, orbital motion, and evidence-based updating.',
+    lessonIds: [
+      'truth-tables-expose-rule-structure',
+      'sorting-makes-procedure-visible',
+      'a-throw-is-two-motions',
+      'orbits-are-falling-sideways',
+      'evidence-changes-belief',
+    ],
+    outcome:
+      'Separate rule structure from factual evidence and see how explicit update rules generate complex outcomes.',
   },
   {
     id: 'scale-time-thresholds',
     title: 'Scale, time, and decision thresholds',
-    description: 'Advance from repeated multiplication to logarithmic scale, time-sensitive compounding, Bayesian updating, and consequence-aware decisions.',
+    description:
+      'Advance from repeated multiplication to logarithmic scale, time-sensitive compounding, Bayesian updating, and consequence-aware decisions.',
     lessonIds: [
       'exponential-growth-is-repeated-multiplication',
       'logarithms-run-growth-backward',
@@ -57,12 +77,14 @@ export const curriculumPaths: CurriculumPath[] = [
       'evidence-changes-belief',
       'probability-is-not-a-decision',
     ],
-    outcome: 'Reason backward through multiplicative scale, distinguish a projection path from its endpoint, and separate probability estimates from action thresholds.',
+    outcome:
+      'Reason backward through multiplicative scale, distinguish a projection path from its endpoint, and separate probability estimates from action thresholds.',
   },
   {
     id: 'boundaries-counterexamples-stability',
     title: 'Boundaries, counterexamples, and stability',
-    description: 'Study what changes at a boundary: bound versus escape, damped versus amplified feedback, valid versus invalid inference, and manageable versus rapidly growing work.',
+    description:
+      'Study what changes at a boundary: bound versus escape, damped versus amplified feedback, valid versus invalid inference, and manageable versus rapidly growing work.',
     lessonIds: [
       'orbits-are-falling-sideways',
       'escape-is-a-boundary-not-no-gravity',
@@ -73,36 +95,66 @@ export const curriculumPaths: CurriculumPath[] = [
       'sorting-makes-procedure-visible',
       'efficiency-is-how-work-scales',
     ],
-    outcome: 'Identify qualitative boundaries, construct decisive counterexamples, and compare how systems change as parameters or input size grow.',
+    outcome:
+      'Identify qualitative boundaries, construct decisive counterexamples, and compare how systems change as parameters or input size grow.',
   },
 
   {
     id: 'perception-evidence-action',
     title: 'From perception to action',
-    description: 'Move from contextual appearance to noisy detection, probabilistic updating, and consequence-aware action thresholds.',
-    lessonIds: ['color-is-relational', 'signals-hide-inside-noise', 'evidence-changes-belief', 'probability-is-not-a-decision'],
-    outcome: 'Separate physical stimulus, noisy evidence, updated belief, response criterion, and action threshold.',
+    description:
+      'Move from contextual appearance to noisy detection, probabilistic updating, and consequence-aware action thresholds.',
+    lessonIds: [
+      'color-is-relational',
+      'signals-hide-inside-noise',
+      'evidence-changes-belief',
+      'probability-is-not-a-decision',
+    ],
+    outcome:
+      'Separate physical stimulus, noisy evidence, updated belief, response criterion, and action threshold.',
   },
 
   {
     id: 'uncertainty-information-networks',
     title: 'Uncertainty, information, and networks',
-    description: 'Move from probability and surprise to noisy evidence, network paths, and belief updating.',
-    lessonIds: ['information-is-reduction-in-uncertainty', 'signals-hide-inside-noise', 'structure-shapes-how-things-spread', 'evidence-changes-belief'],
-    outcome: 'Separate source uncertainty, evidence overlap, network opportunity, and posterior belief as different layers of an information process.',
+    description:
+      'Move from probability and surprise to noisy evidence, network paths, and belief updating.',
+    lessonIds: [
+      'information-is-reduction-in-uncertainty',
+      'signals-hide-inside-noise',
+      'structure-shapes-how-things-spread',
+      'evidence-changes-belief',
+    ],
+    outcome:
+      'Separate source uncertainty, evidence overlap, network opportunity, and posterior belief as different layers of an information process.',
   },
   {
     id: 'structure-invariants-and-release',
     title: 'Structure, invariants, and release',
-    description: 'Compare geometric invariants, circuit constraints, network topology, and slow stress loading that ends in abrupt slip.',
-    lessonIds: ['transformations-reveal-what-stays-the-same', 'circuits-are-constraints-on-flow', 'structure-shapes-how-things-spread', 'earthquakes-are-sudden-release-after-slow-loading'],
-    outcome: 'Identify what a structure preserves, what it constrains, and how local connections or thresholds shape system-level behavior.',
+    description:
+      'Compare geometric invariants, circuit constraints, network topology, and slow stress loading that ends in abrupt slip.',
+    lessonIds: [
+      'transformations-reveal-what-stays-the-same',
+      'circuits-are-constraints-on-flow',
+      'structure-shapes-how-things-spread',
+      'earthquakes-are-sudden-release-after-slow-loading',
+    ],
+    outcome:
+      'Identify what a structure preserves, what it constrains, and how local connections or thresholds shape system-level behavior.',
   },
   {
     id: 'local-rules-large-patterns',
     title: 'How local rules become large patterns',
-    description: 'Connect reusable word parts, formal rules, repeated interaction, cohort aging, and multiplicative growth.',
-    lessonIds: ['words-are-built-from-reusable-parts', 'truth-tables-expose-rule-structure', 'cooperation-depends-on-the-game-being-repeated', 'population-momentum-lives-in-age-structure', 'exponential-growth-is-repeated-multiplication'],
-    outcome: 'Recognize how composition, update rules, memory, age structure, and repeated multiplication generate large-scale outcomes.',
+    description:
+      'Connect reusable word parts, formal rules, repeated interaction, cohort aging, and multiplicative growth.',
+    lessonIds: [
+      'words-are-built-from-reusable-parts',
+      'truth-tables-expose-rule-structure',
+      'cooperation-depends-on-the-game-being-repeated',
+      'population-momentum-lives-in-age-structure',
+      'exponential-growth-is-repeated-multiplication',
+    ],
+    outcome:
+      'Recognize how composition, update rules, memory, age structure, and repeated multiplication generate large-scale outcomes.',
   },
 ];

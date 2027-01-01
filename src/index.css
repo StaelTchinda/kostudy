@@ -6,8 +6,12 @@
 @layer base {
   :root {
     /* Typography hierarchy */
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-    --font-mono: 'Roboto Mono', SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    --font-sans:
+      'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
+      Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    --font-mono:
+      'Roboto Mono', SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+      'Courier New', monospace;
 
     /* Colors (will be overridden by ThemeContext) */
     --color-primary: hsl(var(--p));
@@ -36,7 +40,9 @@
     @apply bg-base-100 text-base-content;
     min-height: 100vh;
     min-height: -webkit-fill-available;
-    transition: background-color var(--transition-duration) var(--transition-timing), color var(--transition-duration) var(--transition-timing);
+    transition:
+      background-color var(--transition-duration) var(--transition-timing),
+      color var(--transition-duration) var(--transition-timing);
     line-height: var(--line-height-body);
     margin: 0 auto;
     max-width: var(--container-max-width);
@@ -49,7 +55,12 @@
   }
 
   /* Typography hierarchy */
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     @apply font-bold tracking-tight;
     font-family: var(--font-sans);
     line-height: 1.2;
@@ -72,31 +83,51 @@
     @apply text-xl mb-2;
   }
 
-  p, span, div, li, a, button {
+  p,
+  span,
+  div,
+  li,
+  a,
+  button {
     @apply text-base;
     font-family: var(--font-sans);
     line-height: 1.5;
-    transition: color var(--transition-duration) var(--transition-timing), background-color var(--transition-duration) var(--transition-timing);
+    transition:
+      color var(--transition-duration) var(--transition-timing),
+      background-color var(--transition-duration) var(--transition-timing);
   }
 
   /* Smooth transitions for interactive elements */
-  button, a, input, select, textarea {
+  button,
+  a,
+  input,
+  select,
+  textarea {
     transition: all var(--transition-duration) var(--transition-timing);
     outline: none;
   }
 
   /* Focus states */
-  button:focus, a:focus, input:focus, select:focus, textarea:focus {
+  button:focus,
+  a:focus,
+  input:focus,
+  select:focus,
+  textarea:focus {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
 
   /* Base styles for form elements */
-  input, select, textarea, button {
+  input,
+  select,
+  textarea,
+  button {
     @apply border-gray-300 rounded-md;
   }
 
-  input:focus, select:focus, textarea:focus {
+  input:focus,
+  select:focus,
+  textarea:focus {
     @apply border-primary ring-1 ring-primary;
   }
 
@@ -124,7 +155,8 @@
       color: black;
     }
 
-    .no-print, .no-print * {
+    .no-print,
+    .no-print * {
       display: none !important;
     }
   }
@@ -186,7 +218,9 @@
 
   .card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    box-shadow:
+      0 20px 25px -5px rgba(0, 0, 0, 0.1),
+      0 10px 10px -5px rgba(0, 0, 0, 0.04);
   }
 
   /* Gradient card styles */
@@ -214,22 +248,23 @@
   .animate-pulse-slow {
     animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
-  
+
   .animate-fade-in-up {
     animation: fade-in-up 0.3s ease-out;
   }
-  
+
   .animate-shrink {
     animation: shrink 5s linear forwards;
   }
-  
+
   .animate-celebration {
     animation: celebration 1s ease-in-out;
   }
 }
 
 @keyframes float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   50% {
@@ -238,7 +273,8 @@
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {
@@ -305,7 +341,6 @@
   }
 }
 
-
 /* Container-responsive layouts for embedded learning labs. */
 @layer components {
   .lab-grid {
@@ -314,7 +349,10 @@
     min-width: 0;
     max-width: 100%;
     gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--lab-grid-min)), 1fr));
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, var(--lab-grid-min)), 1fr)
+    );
   }
 
   .lab-grid > * {

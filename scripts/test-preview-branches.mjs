@@ -10,7 +10,12 @@ const previews = getPreviewBranches([
 ]);
 
 assert.deepEqual(
-  previews.map(({ branch, basePath, destination, sha }) => ({ branch, basePath, destination, sha })),
+  previews.map(({ branch, basePath, destination, sha }) => ({
+    branch,
+    basePath,
+    destination,
+    sha,
+  })),
   [
     {
       branch: 'preview/feature#2',

@@ -1,6 +1,23 @@
 import { createContext, useContext, useState, ReactNode } from 'react';
 import { useEffect } from 'react';
-import { en, fr, es, ar, de, hi, pt, zh, ru, ja, ko, it, nl, pl, tr, cs } from '../localization';
+import {
+  en,
+  fr,
+  es,
+  ar,
+  de,
+  hi,
+  pt,
+  zh,
+  ru,
+  ja,
+  ko,
+  it,
+  nl,
+  pl,
+  tr,
+  cs,
+} from '../localization';
 
 export const languages = {
   en: { name: 'English', dir: 'ltr' },
@@ -30,7 +47,24 @@ interface LanguageContextType {
   dir: 'ltr' | 'rtl';
 }
 
-const translations = { en, fr, es, ar, de, hi, pt, zh, ru, ja, ko, it, nl, pl, tr, cs };
+const translations = {
+  en,
+  fr,
+  es,
+  ar,
+  de,
+  hi,
+  pt,
+  zh,
+  ru,
+  ja,
+  ko,
+  it,
+  nl,
+  pl,
+  tr,
+  cs,
+};
 
 const LanguageContext = createContext<LanguageContextType | null>(null);
 
@@ -62,7 +96,8 @@ export const LanguageProvider = ({ children }: LanguageProviderProps) => {
 
   const t = (key: string, options?: { [key: string]: string | number }) => {
     const keys = key.split('.');
-    const lookup = (dictionary: any) => keys.reduce((value, segment) => value?.[segment], dictionary);
+    const lookup = (dictionary: any) =>
+      keys.reduce((value, segment) => value?.[segment], dictionary);
     let result = lookup(translations[language]);
 
     if (result === undefined && language !== 'en') {
@@ -83,7 +118,9 @@ export const LanguageProvider = ({ children }: LanguageProviderProps) => {
   };
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t, dir: languages[language].dir }}>
+    <LanguageContext.Provider
+      value={{ language, setLanguage, t, dir: languages[language].dir }}
+    >
       {children}
     </LanguageContext.Provider>
   );

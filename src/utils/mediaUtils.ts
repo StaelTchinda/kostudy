@@ -22,13 +22,16 @@ export async function fileToGenerativePart(file: File): Promise<Part> {
   return {
     inlineData: {
       data: base64Data,
-      mimeType: file.type
-    }
+      mimeType: file.type,
+    },
   };
 }
 
 // Uploads a file to the Gemini API and returns a Part
-export async function uploadFileToGemini(file: File, genAI: GoogleGenAI): Promise<Part> {
+export async function uploadFileToGemini(
+  file: File,
+  genAI: GoogleGenAI,
+): Promise<Part> {
   const uploadedFile = await genAI.files.upload({
     file,
     config: { mimeType: file.type },
@@ -37,8 +40,8 @@ export async function uploadFileToGemini(file: File, genAI: GoogleGenAI): Promis
   // Wait for processing if needed (poll file state)
   if (uploadedFile.name) {
     let processedFile = await genAI.files.get({ name: uploadedFile.name });
-    while (processedFile.state === "PROCESSING") {
-      await new Promise(resolve => setTimeout(resolve, 10000)); // Wait 10s
+    while (processedFile.state === 'PROCESSING') {
+      await new Promise((resolve) => setTimeout(resolve, 10000)); // Wait 10s
       processedFile = await genAI.files.get({ name: uploadedFile.name });
     }
 
@@ -66,7 +69,7 @@ export function createYouTubePart(url: string): Part {
 // Main function to convert MediaContext to Gemini API Parts
 export async function mediaContextToParts(
   context: MediaContext,
-  genAI: GoogleGenAI
+  genAI: GoogleGenAI,
 ): Promise<Part[]> {
   const parts: Part[] = [];
 
@@ -115,22 +118,22 @@ export function getMediaContextPrompt(context: MediaContext): string {
   switch (context.type) {
     case 'none':
       return '';
-    
+
     case 'image':
       return 'Based on the provided image, ';
-    
+
     case 'video':
       return 'Based on the provided video content, ';
-    
+
     case 'youtube':
       return 'Based on the YouTube video content, ';
-    
+
     case 'audio':
       return 'Based on the provided audio content, ';
-    
+
     case 'pdf':
       return 'Based on the provided PDF document, ';
-    
+
     default:
       return 'Based on the provided content, ';
   }
@@ -141,16 +144,16 @@ export function isMediaContextReady(context: MediaContext): boolean {
   switch (context.type) {
     case 'none':
       return true;
-    
+
     case 'youtube':
       return !!context.url;
-    
+
     case 'image':
     case 'video':
     case 'audio':
     case 'pdf':
       return !!context.file;
-    
+
     default:
       return false;
   }
@@ -161,18 +164,20 @@ export function getMediaContextDescription(context: MediaContext): string {
   switch (context.type) {
     case 'none':
       return 'No media context selected';
-    
+
     case 'youtube':
-      return context.url ? `YouTube: ${context.url}` : 'YouTube URL not provided';
-    
+      return context.url
+        ? `YouTube: ${context.url}`
+        : 'YouTube URL not provided';
+
     case 'image':
     case 'video':
     case 'audio':
     case 'pdf':
-      return context.file 
+      return context.file
         ? `${context.type}: ${context.file.name} (${(context.file.size / (1024 * 1024)).toFixed(2)} MB)`
         : `${context.type} file not selected`;
-    
+
     default:
       return 'Unknown media context';
   }
@@ -180,8 +185,13 @@ export function getMediaContextDescription(context: MediaContext): string {
 
 // Note: File cleanup is not available with the current @google/generative-ai package
 // This would be available with the newer @google/genai package
-export async function cleanupUploadedFile(_genAI: GoogleGenAI, _fileUri: string): Promise<void> {
-  console.warn('File cleanup is not supported with the current @google/generative-ai package');
+export async function cleanupUploadedFile(
+  _genAI: GoogleGenAI,
+  _fileUri: string,
+): Promise<void> {
+  console.warn(
+    'File cleanup is not supported with the current @google/generative-ai package',
+  );
   // This functionality would require upgrading to @google/genai package
 }
 
@@ -199,7 +209,15 @@ export function getSupportedMimeTypes(contextType: MediaContextType): string[] {
     case 'video':
       return ['video/mp4', 'video/avi', 'video/mov', 'video/webm'];
     case 'audio':
-      return ['audio/mp3', 'audio/mpeg', 'audio/wav', 'audio/m4a', 'audio/ogg', 'audio/aac', 'audio/flac'];
+      return [
+        'audio/mp3',
+        'audio/mpeg',
+        'audio/wav',
+        'audio/m4a',
+        'audio/ogg',
+        'audio/aac',
+        'audio/flac',
+      ];
     case 'pdf':
       return ['application/pdf'];
     default:

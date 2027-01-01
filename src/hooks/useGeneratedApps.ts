@@ -19,7 +19,7 @@ export const useGeneratedApps = () => {
         // Convert date strings back to Date objects
         const appsWithDates = parsedApps.map((app: any) => ({
           ...app,
-          createdAt: new Date(app.createdAt)
+          createdAt: new Date(app.createdAt),
         }));
         setApps(appsWithDates);
       }
@@ -34,7 +34,7 @@ export const useGeneratedApps = () => {
     description: string,
     htmlContent: string,
     prompt: string,
-    category?: string
+    category?: string,
   ): GeneratedApp => {
     const newApp: GeneratedApp = {
       id: uuidv4(),
@@ -43,12 +43,12 @@ export const useGeneratedApps = () => {
       htmlContent,
       createdAt: new Date(),
       prompt,
-      category
+      category,
     };
 
     const updatedApps = [newApp, ...apps];
     setApps(updatedApps);
-    
+
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedApps));
     } catch (error) {
@@ -59,9 +59,9 @@ export const useGeneratedApps = () => {
   };
 
   const deleteApp = (id: string) => {
-    const updatedApps = apps.filter(app => app.id !== id);
+    const updatedApps = apps.filter((app) => app.id !== id);
     setApps(updatedApps);
-    
+
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedApps));
     } catch (error) {
@@ -70,11 +70,11 @@ export const useGeneratedApps = () => {
   };
 
   const updateApp = (id: string, updates: Partial<GeneratedApp>) => {
-    const updatedApps = apps.map(app => 
-      app.id === id ? { ...app, ...updates } : app
+    const updatedApps = apps.map((app) =>
+      app.id === id ? { ...app, ...updates } : app,
     );
     setApps(updatedApps);
-    
+
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedApps));
     } catch (error) {
@@ -83,7 +83,7 @@ export const useGeneratedApps = () => {
   };
 
   const getApp = (id: string): GeneratedApp | undefined => {
-    return apps.find(app => app.id === id);
+    return apps.find((app) => app.id === id);
   };
 
   const clearAllApps = () => {
@@ -102,6 +102,6 @@ export const useGeneratedApps = () => {
     updateApp,
     getApp,
     clearAllApps,
-    loadApps
+    loadApps,
   };
 };

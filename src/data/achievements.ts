@@ -9,12 +9,12 @@ export const achievements: Achievement[] = [
     tier: 'bronze',
     criteria: {
       type: 'questions_answered',
-      value: 1
+      value: 1,
     },
     reward: {
-      points: 10
+      points: 10,
     },
-    unlocked: false
+    unlocked: false,
   },
   {
     id: 'quiz_master',
@@ -24,12 +24,12 @@ export const achievements: Achievement[] = [
     tier: 'silver',
     criteria: {
       type: 'correct_answers',
-      value: 50
+      value: 50,
     },
     reward: {
-      points: 100
+      points: 100,
     },
-    unlocked: false
+    unlocked: false,
   },
   {
     id: 'speed_demon',
@@ -39,12 +39,12 @@ export const achievements: Achievement[] = [
     tier: 'bronze',
     criteria: {
       type: 'speed',
-      value: 5
+      value: 5,
     },
     reward: {
-      points: 25
+      points: 25,
     },
-    unlocked: false
+    unlocked: false,
   },
   {
     id: 'streak_champion',
@@ -54,12 +54,12 @@ export const achievements: Achievement[] = [
     tier: 'gold',
     criteria: {
       type: 'streak',
-      value: 7
+      value: 7,
     },
     reward: {
-      points: 200
+      points: 200,
     },
-    unlocked: false
+    unlocked: false,
   },
   {
     id: 'category_conqueror',
@@ -69,12 +69,12 @@ export const achievements: Achievement[] = [
     tier: 'gold',
     criteria: {
       type: 'categories_completed',
-      value: 1
+      value: 1,
     },
     reward: {
-      points: 150
+      points: 150,
     },
-    unlocked: false
+    unlocked: false,
   },
   {
     id: 'perfect_score',
@@ -84,12 +84,12 @@ export const achievements: Achievement[] = [
     tier: 'platinum',
     criteria: {
       type: 'perfect_score',
-      value: 1
+      value: 1,
     },
     reward: {
-      points: 300
+      points: 300,
     },
-    unlocked: false
+    unlocked: false,
   },
   {
     id: 'dedicated_learner',
@@ -99,12 +99,12 @@ export const achievements: Achievement[] = [
     tier: 'silver',
     criteria: {
       type: 'questions_answered',
-      value: 100
+      value: 100,
     },
     reward: {
-      points: 150
+      points: 150,
     },
-    unlocked: false
+    unlocked: false,
   },
   {
     id: 'mistake_master',
@@ -114,12 +114,12 @@ export const achievements: Achievement[] = [
     tier: 'bronze',
     criteria: {
       type: 'mistakes_reviewed',
-      value: 20
+      value: 20,
     },
     reward: {
-      points: 50
+      points: 50,
     },
-    unlocked: false
+    unlocked: false,
   },
   {
     id: 'well_rounded',
@@ -129,11 +129,11 @@ export const achievements: Achievement[] = [
     tier: 'silver',
     criteria: {
       type: 'categories_completed',
-      value: 3
+      value: 3,
     },
     reward: {
-      points: 120
+      points: 120,
     },
-    unlocked: false
-  }
+    unlocked: false,
+  },
 ];

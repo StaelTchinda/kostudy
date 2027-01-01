@@ -31,22 +31,31 @@ interface UseQuizProgressProps {
   difficulty?: string;
 }
 
-export function useQuizProgress({ questions, categoryId, difficulty }: UseQuizProgressProps) {
+export function useQuizProgress({
+  questions,
+  categoryId,
+  difficulty,
+}: UseQuizProgressProps) {
   const quizKey = `quiz-progress-${categoryId || 'random'}-${difficulty || 'all'}`;
 
-  const [storedProgress, setStoredProgress] = useLocalStorage<QuizProgress>(quizKey, {
-    answeredQuestions: [],
-    currentQuestionIndex: 0,
-    score: 0,
-    completed: false,
-  });
+  const [storedProgress, setStoredProgress] = useLocalStorage<QuizProgress>(
+    quizKey,
+    {
+      answeredQuestions: [],
+      currentQuestionIndex: 0,
+      score: 0,
+      completed: false,
+    },
+  );
 
   const [progress, setProgress] = useState<QuizProgress>(storedProgress);
 
   const calculateStats = useCallback((): QuizStats => {
     const totalAnswered = progress.answeredQuestions.length;
-    const correctAnswers = progress.answeredQuestions.filter(a => a.isCorrect).length;
-    
+    const correctAnswers = progress.answeredQuestions.filter(
+      (a) => a.isCorrect,
+    ).length;
+
     return {
       totalQuestions: questions.length,
       correctAnswers,
@@ -55,31 +64,34 @@ export function useQuizProgress({ questions, categoryId, difficulty }: UseQuizPr
     };
   }, [progress.answeredQuestions, questions.length]);
 
-  const answerQuestion = useCallback((answer: string) => {
-    const currentQuestion = questions[progress.currentQuestionIndex];
-    const isCorrect = answer === currentQuestion.correctAnswer;
+  const answerQuestion = useCallback(
+    (answer: string) => {
+      const currentQuestion = questions[progress.currentQuestionIndex];
+      const isCorrect = answer === currentQuestion.correctAnswer;
 
-    const newProgress = {
-      ...progress,
-      answeredQuestions: [
-        ...progress.answeredQuestions,
-        {
-          questionId: currentQuestion.id,
-          selectedAnswer: answer,
-          isCorrect,
-          timestamp: Date.now(),
-        },
-      ],
-      score: progress.score + (isCorrect ? 1 : 0),
-      currentQuestionIndex: progress.currentQuestionIndex + 1,
-      completed: progress.currentQuestionIndex + 1 >= questions.length,
-    };
+      const newProgress = {
+        ...progress,
+        answeredQuestions: [
+          ...progress.answeredQuestions,
+          {
+            questionId: currentQuestion.id,
+            selectedAnswer: answer,
+            isCorrect,
+            timestamp: Date.now(),
+          },
+        ],
+        score: progress.score + (isCorrect ? 1 : 0),
+        currentQuestionIndex: progress.currentQuestionIndex + 1,
+        completed: progress.currentQuestionIndex + 1 >= questions.length,
+      };
 
-    setProgress(newProgress);
-    setStoredProgress(newProgress);
+      setProgress(newProgress);
+      setStoredProgress(newProgress);
 
-    return isCorrect;
-  }, [progress, questions, setStoredProgress]);
+      return isCorrect;
+    },
+    [progress, questions, setStoredProgress],
+  );
 
   const resetQuiz = useCallback(() => {
     const newProgress = {

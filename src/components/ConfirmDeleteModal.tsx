@@ -26,9 +26,7 @@ const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div
-        className="bg-base-100 rounded-2xl shadow-xl w-full max-w-md overflow-hidden border-2 border-b-4 border-base-300"
-      >
+      <div className="bg-base-100 rounded-2xl shadow-xl w-full max-w-md overflow-hidden border-2 border-b-4 border-base-300">
         <div className="p-6">
           <h3
             className="text-xl font-bold mb-4"
@@ -52,10 +50,7 @@ const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
           </p>
         </div>
         <div className="bg-base-200 px-6 py-4 flex justify-end space-x-2">
-          <button
-            onClick={onClose}
-            className="btn btn-ghost rounded-2xl"
-          >
+          <button onClick={onClose} className="btn btn-ghost rounded-2xl">
             {cancelText}
           </button>
           <button

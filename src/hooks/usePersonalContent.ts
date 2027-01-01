@@ -17,7 +17,11 @@ import {
   toggleSelectionGroup,
 } from '../utils/personalContent';
 
-const EMPTY_SELECTION: PersonalContentSelection = { lessonIds: [], questionIds: [], pathIds: [] };
+const EMPTY_SELECTION: PersonalContentSelection = {
+  lessonIds: [],
+  questionIds: [],
+  pathIds: [],
+};
 
 function usePersonalCatalog() {
   const { allLessons } = useLessons();
@@ -34,25 +38,37 @@ function usePersonalCatalog() {
 }
 
 export function usePersonalContent() {
-  const { allLessons, allQuestions, builtInLessons, builtInQuestions } = usePersonalCatalog();
+  const { allLessons, allQuestions, builtInLessons, builtInQuestions } =
+    usePersonalCatalog();
   const [initialSelection] = useState(() => {
     if (typeof window === 'undefined') return EMPTY_SELECTION;
-    return initializePersonalContent(window.localStorage, {
-      lessonIds: builtInLessons.map((lesson) => lesson.id),
-      questionIds: builtInQuestions.map((question) => question.id),
-    }, curriculumPaths);
+    return initializePersonalContent(
+      window.localStorage,
+      {
+        lessonIds: builtInLessons.map((lesson) => lesson.id),
+        questionIds: builtInQuestions.map((question) => question.id),
+      },
+      curriculumPaths,
+    );
   });
-  const [selection, setSelection] = useLocalStorage(PERSONAL_CONTENT_STORAGE_KEY, initialSelection);
+  const [selection, setSelection] = useLocalStorage(
+    PERSONAL_CONTENT_STORAGE_KEY,
+    initialSelection,
+  );
   const { lessonIds, pathIds } = selection;
   const personalLessonIds = useMemo(
-    () => new Set(getPersonalLessonIds({ lessonIds, pathIds }, curriculumPaths)),
+    () =>
+      new Set(getPersonalLessonIds({ lessonIds, pathIds }, curriculumPaths)),
     [lessonIds, pathIds],
   );
   const personalPaths = useMemo(
     () => getPersonalPaths(curriculumPaths, new Set(pathIds)),
     [pathIds],
   );
-  const selectedQuestionIds = useMemo(() => new Set(selection.questionIds), [selection.questionIds]);
+  const selectedQuestionIds = useMemo(
+    () => new Set(selection.questionIds),
+    [selection.questionIds],
+  );
   const personalLessons = useMemo(
     () => getPersonalLessons(allLessons, personalLessonIds),
     [allLessons, personalLessonIds],
@@ -62,7 +78,8 @@ export function usePersonalContent() {
     [allQuestions, selectedQuestionIds],
   );
   const getQuestionsByCategory = useCallback(
-    (category: string) => personalQuestions.filter((question) => question.category === category),
+    (category: string) =>
+      personalQuestions.filter((question) => question.category === category),
     [personalQuestions],
   );
   const getRandomQuestions = useCallback(

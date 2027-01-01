@@ -31,7 +31,9 @@ import AchievementNotification from './components/AchievementNotification';
 
 function App() {
   const [username, setUsername] = useLocalStorage('quizUsername', '');
-  const [currentQuiz, setCurrentQuiz] = useState<QuizContextType['currentQuiz']>({});
+  const [currentQuiz, setCurrentQuiz] = useState<
+    QuizContextType['currentQuiz']
+  >({});
 
   useEffect(() => {
     document.title = config.appName;
@@ -46,30 +48,200 @@ function App() {
               <div className="relative min-h-screen w-full max-w-full overflow-x-hidden">
                 <AchievementNotification />
                 <Routes>
-                  <Route path="/" element={<div className="w-full max-w-full overflow-x-hidden"><LandingPage /></div>} />
-                  <Route path="/dashboard" element={<Layout><DashboardScreen /></Layout>} />
-                  <Route path="/categories" element={<Layout><CategoriesScreen /></Layout>} />
-                  <Route path="/categories/marketplace" element={<Layout><MarketplaceScreen /></Layout>} />
-                  <Route path="/categories/:categoryId" element={<Layout><CategoryScreen /></Layout>} />
-                  {aiFeaturesEnabled && <Route path="/lessons/new" element={<Layout><LessonCreatorScreen /></Layout>} />}
-                  {!aiFeaturesEnabled && <Route path="/lessons/new" element={<Navigate to="/categories" replace />} />}
-                  <Route path="/lessons/:lessonId" element={<Layout><LessonScreen /></Layout>} />
-                  <Route path="/quiz" element={<Layout hideNav><QuizScreen /></Layout>} />
-                  <Route path="/play-all" element={<Layout hideNav><QuizScreen /></Layout>} />
-                  <Route path="/results" element={<Layout><ResultsScreen /></Layout>} />
-                  <Route path="/achievements" element={<Layout><AchievementsScreen /></Layout>} />
-                  <Route path="/mistakes" element={<Layout><MistakesScreen /></Layout>} />
-                  <Route path="/questions" element={<Layout><QuestionBankScreen /></Layout>} />
-                  <Route path="/marketplace" element={<Navigate to="/categories/marketplace" replace />} />
-                  <Route path="/questions/new" element={<Layout><QuestionFormScreen /></Layout>} />
-                  <Route path="/questions/edit/:questionId" element={<Layout><QuestionFormScreen /></Layout>} />
-                  <Route path="/settings" element={<Layout><SettingsScreen /></Layout>} />
-                  <Route path="/about" element={<Layout><AboutScreen /></Layout>} />
-                  <Route path="/contact" element={<Layout><ContactScreen /></Layout>} />
-                  <Route path="/share" element={<Layout><ShareScreen /></Layout>} />
-                  {aiFeaturesEnabled && <Route path="/chat" element={<Layout><ChatScreen /></Layout>} />}
-                  {aiFeaturesEnabled && <Route path="/sagalearn" element={<Layout><SagaLearnScreen /></Layout>} />}
-                  {aiFeaturesEnabled && <Route path="/ai-generator" element={<Layout><AIGeneratorScreen /></Layout>} />}
+                  <Route
+                    path="/"
+                    element={
+                      <div className="w-full max-w-full overflow-x-hidden">
+                        <LandingPage />
+                      </div>
+                    }
+                  />
+                  <Route
+                    path="/dashboard"
+                    element={
+                      <Layout>
+                        <DashboardScreen />
+                      </Layout>
+                    }
+                  />
+                  <Route
+                    path="/categories"
+                    element={
+                      <Layout>
+                        <CategoriesScreen />
+                      </Layout>
+                    }
+                  />
+                  <Route
+                    path="/categories/marketplace"
+                    element={
+                      <Layout>
+                        <MarketplaceScreen />
+                      </Layout>
+                    }
+                  />
+                  <Route
+                    path="/categories/:categoryId"
+                    element={
+                      <Layout>
+                        <CategoryScreen />
+                      </Layout>
+                    }
+                  />
+                  {aiFeaturesEnabled && (
+                    <Route
+                      path="/lessons/new"
+                      element={
+                        <Layout>
+                          <LessonCreatorScreen />
+                        </Layout>
+                      }
+                    />
+                  )}
+                  {!aiFeaturesEnabled && (
+                    <Route
+                      path="/lessons/new"
+                      element={<Navigate to="/categories" replace />}
+                    />
+                  )}
+                  <Route
+                    path="/lessons/:lessonId"
+                    element={
+                      <Layout>
+                        <LessonScreen />
+                      </Layout>
+                    }
+                  />
+                  <Route
+                    path="/quiz"
+                    element={
+                      <Layout hideNav>
+                        <QuizScreen />
+                      </Layout>
+                    }
+                  />
+                  <Route
+                    path="/play-all"
+                    element={
+                      <Layout hideNav>
+                        <QuizScreen />
+                      </Layout>
+                    }
+                  />
+                  <Route
+                    path="/results"
+                    element={
+                      <Layout>
+                        <ResultsScreen />
+                      </Layout>
+                    }
+                  />
+                  <Route
+                    path="/achievements"
+                    element={
+                      <Layout>
+                        <AchievementsScreen />
+                      </Layout>
+                    }
+                  />
+                  <Route
+                    path="/mistakes"
+                    element={
+                      <Layout>
+                        <MistakesScreen />
+                      </Layout>
+                    }
+                  />
+                  <Route
+                    path="/questions"
+                    element={
+                      <Layout>
+                        <QuestionBankScreen />
+                      </Layout>
+                    }
+                  />
+                  <Route
+                    path="/marketplace"
+                    element={<Navigate to="/categories/marketplace" replace />}
+                  />
+                  <Route
+                    path="/questions/new"
+                    element={
+                      <Layout>
+                        <QuestionFormScreen />
+                      </Layout>
+                    }
+                  />
+                  <Route
+                    path="/questions/edit/:questionId"
+                    element={
+                      <Layout>
+                        <QuestionFormScreen />
+                      </Layout>
+                    }
+                  />
+                  <Route
+                    path="/settings"
+                    element={
+                      <Layout>
+                        <SettingsScreen />
+                      </Layout>
+                    }
+                  />
+                  <Route
+                    path="/about"
+                    element={
+                      <Layout>
+                        <AboutScreen />
+                      </Layout>
+                    }
+                  />
+                  <Route
+                    path="/contact"
+                    element={
+                      <Layout>
+                        <ContactScreen />
+                      </Layout>
+                    }
+                  />
+                  <Route
+                    path="/share"
+                    element={
+                      <Layout>
+                        <ShareScreen />
+                      </Layout>
+                    }
+                  />
+                  {aiFeaturesEnabled && (
+                    <Route
+                      path="/chat"
+                      element={
+                        <Layout>
+                          <ChatScreen />
+                        </Layout>
+                      }
+                    />
+                  )}
+                  {aiFeaturesEnabled && (
+                    <Route
+                      path="/sagalearn"
+                      element={
+                        <Layout>
+                          <SagaLearnScreen />
+                        </Layout>
+                      }
+                    />
+                  )}
+                  {aiFeaturesEnabled && (
+                    <Route
+                      path="/ai-generator"
+                      element={
+                        <Layout>
+                          <AIGeneratorScreen />
+                        </Layout>
+                      }
+                    />
+                  )}
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </div>

@@ -1,11 +1,18 @@
 export function getPreviewBranches(refs) {
   return refs
     .filter(({ branch }) => branch.startsWith('preview/'))
-    .sort((left, right) => left.branch < right.branch ? -1 : left.branch > right.branch ? 1 : 0)
+    .sort((left, right) =>
+      left.branch < right.branch ? -1 : left.branch > right.branch ? 1 : 0,
+    )
     .map(({ branch, sha }, index) => {
       const suffix = branch.slice('preview/'.length);
       const segments = suffix.split('/');
-      if (!suffix || segments.some((segment) => !segment || segment === '.' || segment === '..')) {
+      if (
+        !suffix ||
+        segments.some(
+          (segment) => !segment || segment === '.' || segment === '..',
+        )
+      ) {
         throw new Error(`invalid preview branch path: ${branch}`);
       }
 

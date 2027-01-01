@@ -18,7 +18,7 @@ const AIGeneratorScreen = () => {
               {t('aiGeneratorScreen.description')}
             </p>
           </div>
-          
+
           <AIGenerator />
         </div>
       </div>

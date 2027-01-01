@@ -1,4 +1,9 @@
-import { GoogleGenAI, LiveServerMessage, Modality, Session } from '@google/genai';
+import {
+  GoogleGenAI,
+  LiveServerMessage,
+  Modality,
+  Session,
+} from '@google/genai';
 import { AIProvider } from '../types/aiProvider';
 import { DEFAULT_LIVE_MODEL } from '../config/aiModels';
 
@@ -9,13 +14,15 @@ export class GeminiLiveService {
   constructor(
     private apiKey: string,
     private aiProvider: AIProvider = 'byok',
-    private model: string = DEFAULT_LIVE_MODEL
+    private model: string = DEFAULT_LIVE_MODEL,
   ) {}
 
   private async getConnectionKey(): Promise<string> {
     if (this.aiProvider === 'byok') {
       if (!this.apiKey) {
-        throw new Error('BYOK Live mode requires a Gemini API key saved in this browser.');
+        throw new Error(
+          'BYOK Live mode requires a Gemini API key saved in this browser.',
+        );
       }
       return this.apiKey;
     }
@@ -29,7 +36,9 @@ export class GeminiLiveService {
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      throw new Error(data.error || 'Could not start a KoStudy Server Live session.');
+      throw new Error(
+        data.error || 'Could not start a KoStudy Server Live session.',
+      );
     }
 
     if (!data.liveKey) {
@@ -42,7 +51,7 @@ export class GeminiLiveService {
   public async connect(
     onMessage: (message: LiveServerMessage) => void,
     onError: (error: ErrorEvent) => void,
-    onClose: () => void
+    onClose: () => void,
   ): Promise<void> {
     try {
       const connectionKey = await this.getConnectionKey();
@@ -60,7 +69,9 @@ export class GeminiLiveService {
         },
       });
     } catch (e) {
-      onError(new ErrorEvent('error', { error: e, message: (e as Error).message }));
+      onError(
+        new ErrorEvent('error', { error: e, message: (e as Error).message }),
+      );
     }
   }
 

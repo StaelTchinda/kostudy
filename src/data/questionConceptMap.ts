@@ -11,7 +11,11 @@ export const questionConceptMap: Record<string, string[]> = {
   yt_sh_1: ['viewer-expectation'],
   physics_pm_1: ['horizontal-motion', 'vertical-acceleration'],
   physics_pm_2: ['launch-components'],
-  physics_pm_3: ['launch-components', 'horizontal-motion', 'vertical-acceleration'],
+  physics_pm_3: [
+    'launch-components',
+    'horizontal-motion',
+    'vertical-acceleration',
+  ],
   chem_eq_1: ['dynamic-equilibrium', 'reaction-rates'],
   chem_eq_2: ['dynamic-equilibrium', 'equilibrium-composition'],
   chem_eq_3: ['reaction-rates', 'equilibrium-composition'],
@@ -101,6 +105,7 @@ export const questionConceptMap: Record<string, string[]> = {
   electric_circuit_3: ['equivalent-resistance', 'voltage-difference'],
 };
 
-export const getQuestionIdsForConcept = (conceptId: string): string[] => Object.entries(questionConceptMap)
-  .filter(([, conceptIds]) => conceptIds.includes(conceptId))
-  .map(([questionId]) => questionId);
+export const getQuestionIdsForConcept = (conceptId: string): string[] =>
+  Object.entries(questionConceptMap)
+    .filter(([, conceptIds]) => conceptIds.includes(conceptId))
+    .map(([questionId]) => questionId);

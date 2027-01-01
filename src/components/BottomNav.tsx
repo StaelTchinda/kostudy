@@ -24,16 +24,40 @@ export default function BottomNav() {
   const currentPath = location.pathname;
 
   const navItems = [
-    { path: '/dashboard', icon: HomeIcon, activeIcon: HomeIconSolid, label: t('nav.dashboard') },
-    { path: '/achievements', icon: TrophyIcon, activeIcon: TrophyIconSolid, label: t('nav.achievements') },
-    { path: '/categories', icon: BookOpenIcon, activeIcon: BookOpenIconSolid, label: t('nav.categories') },
-    { path: '/mistakes', icon: ArrowPathIcon, activeIcon: ArrowPathIconSolid, label: t('nav.mistakes') },
-    ...(aiFeaturesEnabled ? [{
-      path: '/chat',
-      icon: ChatBubbleBottomCenterTextIcon,
-      activeIcon: ChatBubbleBottomCenterTextIconSolid,
-      label: t('nav.chat'),
-    }] : []),
+    {
+      path: '/dashboard',
+      icon: HomeIcon,
+      activeIcon: HomeIconSolid,
+      label: t('nav.dashboard'),
+    },
+    {
+      path: '/achievements',
+      icon: TrophyIcon,
+      activeIcon: TrophyIconSolid,
+      label: t('nav.achievements'),
+    },
+    {
+      path: '/categories',
+      icon: BookOpenIcon,
+      activeIcon: BookOpenIconSolid,
+      label: t('nav.categories'),
+    },
+    {
+      path: '/mistakes',
+      icon: ArrowPathIcon,
+      activeIcon: ArrowPathIconSolid,
+      label: t('nav.mistakes'),
+    },
+    ...(aiFeaturesEnabled
+      ? [
+          {
+            path: '/chat',
+            icon: ChatBubbleBottomCenterTextIcon,
+            activeIcon: ChatBubbleBottomCenterTextIconSolid,
+            label: t('nav.chat'),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -47,7 +71,8 @@ export default function BottomNav() {
     >
       <div className="app-bottom-nav-content flex justify-around items-center px-2 max-w-4xl mx-auto w-full">
         {navItems.map(({ path, icon: Icon, activeIcon: ActiveIcon, label }) => {
-          const isActive = currentPath === path || currentPath.startsWith(`${path}/`);
+          const isActive =
+            currentPath === path || currentPath.startsWith(`${path}/`);
           const IconComponent = isActive ? ActiveIcon : Icon;
 
           return (
@@ -55,11 +80,15 @@ export default function BottomNav() {
               key={path}
               to={path}
               className={`group relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center self-stretch rounded-lg px-1 text-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset ${
-                isActive ? 'text-primary' : 'text-base-content/70 hover:text-base-content'
+                isActive
+                  ? 'text-primary'
+                  : 'text-base-content/70 hover:text-base-content'
               }`}
               aria-current={isActive ? 'page' : undefined}
               style={{
-                color: isActive ? designTokens.colors.primary : designTokens.colors.textMuted,
+                color: isActive
+                  ? designTokens.colors.primary
+                  : designTokens.colors.textMuted,
                 fontFamily: designTokens.typography.fontFamily,
               }}
             >

@@ -19,7 +19,7 @@ import {
   BookmarkIcon,
   FolderIcon,
   ExclamationTriangleIcon,
-  CpuChipIcon
+  CpuChipIcon,
 } from '@heroicons/react/24/outline';
 
 const AIGenerator = () => {
@@ -28,21 +28,25 @@ const AIGenerator = () => {
   const { customQuestions } = useCustomQuestions();
   const { getCategories, allQuestions } = useQuestions();
   const { saveApp } = useGeneratedApps();
-  
+
   const [prompt, setPrompt] = useState('');
   const [context, setContext] = useState<ContextSelection>({
     includeCategories: false,
-    includeMistakes: false
+    includeMistakes: false,
   });
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedHtml, setGeneratedHtml] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showSaveModal, setShowSaveModal] = useState(false);
-  const [currentView, setCurrentView] = useState<'generator' | 'gallery' | 'orchestrator'>('generator');
-  const [selectedStarterPrompt, setSelectedStarterPrompt] = useState<string | null>(null);
+  const [currentView, setCurrentView] = useState<
+    'generator' | 'gallery' | 'orchestrator'
+  >('generator');
+  const [selectedStarterPrompt, setSelectedStarterPrompt] = useState<
+    string | null
+  >(null);
 
   const handleStarterPromptSelect = (promptId: string) => {
-    const starter = starterPrompts.find(p => p.id === promptId);
+    const starter = starterPrompts.find((p) => p.id === promptId);
     if (starter) {
       setPrompt(starter.prompt);
       setSelectedStarterPrompt(promptId);
@@ -69,7 +73,7 @@ const AIGenerator = () => {
       const request: GenerationRequest = {
         prompt: prompt.trim(),
         context,
-        starterPromptId: selectedStarterPrompt || undefined
+        starterPromptId: selectedStarterPrompt || undefined,
       };
 
       // Get user's mistakes (questions they got wrong)
@@ -93,17 +97,18 @@ const AIGenerator = () => {
 
   const handleSaveApp = (name: string, description: string) => {
     if (generatedHtml) {
-      const starterPrompt = selectedStarterPrompt ? 
-        starterPrompts.find(p => p.id === selectedStarterPrompt) : null;
-      
+      const starterPrompt = selectedStarterPrompt
+        ? starterPrompts.find((p) => p.id === selectedStarterPrompt)
+        : null;
+
       saveApp(
         name,
         description,
         generatedHtml,
         prompt,
-        starterPrompt?.category
+        starterPrompt?.category,
       );
-      
+
       setShowSaveModal(false);
       setGeneratedHtml(null);
       setPrompt('');
@@ -115,7 +120,9 @@ const AIGenerator = () => {
     return (
       <div>
         <div className="flex justify-between items-center mb-6">
-          <h3 className="text-xl font-bold">{t('aiGenerator.gallery.title')}</h3>
+          <h3 className="text-xl font-bold">
+            {t('aiGenerator.gallery.title')}
+          </h3>
           <button
             onClick={() => setCurrentView('generator')}
             className="btn btn-primary"
@@ -168,14 +175,18 @@ const AIGenerator = () => {
           <ExclamationTriangleIcon className="w-6 h-6" />
           <div>
             <h3 className="font-bold">{t('aiGenerator.apiKey.required')}</h3>
-            <div className="text-xs">{t('aiGenerator.apiKey.instructions')}</div>
+            <div className="text-xs">
+              {t('aiGenerator.apiKey.instructions')}
+            </div>
           </div>
         </div>
       )}
 
       {/* Starter Prompts */}
       <div>
-        <h3 className="text-lg font-semibold mb-4">{t('aiGenerator.starterPrompts.title')}</h3>
+        <h3 className="text-lg font-semibold mb-4">
+          {t('aiGenerator.starterPrompts.title')}
+        </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {starterPrompts.map((starter) => (
             <StarterPromptCard
@@ -187,7 +198,6 @@ const AIGenerator = () => {
           ))}
         </div>
       </div>
-
 
       {/* Context Selection */}
       <ContextSelector
@@ -245,7 +255,9 @@ const AIGenerator = () => {
       {generatedHtml && (
         <div className="space-y-4">
           <div className="flex justify-between items-center">
-            <h3 className="text-lg font-semibold">{t('aiGenerator.preview.title')}</h3>
+            <h3 className="text-lg font-semibold">
+              {t('aiGenerator.preview.title')}
+            </h3>
             <button
               onClick={() => setShowSaveModal(true)}
               className="btn btn-success"
@@ -254,7 +266,7 @@ const AIGenerator = () => {
               {t('aiGenerator.buttons.save')}
             </button>
           </div>
-          
+
           <AppPreview htmlContent={generatedHtml} />
         </div>
       )}
@@ -264,9 +276,11 @@ const AIGenerator = () => {
         <SaveAppModal
           onSave={handleSaveApp}
           onCancel={() => setShowSaveModal(false)}
-          suggestedName={selectedStarterPrompt ? 
-            starterPrompts.find(p => p.id === selectedStarterPrompt)?.title || '' : 
-            ''
+          suggestedName={
+            selectedStarterPrompt
+              ? starterPrompts.find((p) => p.id === selectedStarterPrompt)
+                  ?.title || ''
+              : ''
           }
         />
       )}

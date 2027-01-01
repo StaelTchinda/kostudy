@@ -55,6 +55,15 @@ export const ja = {
     aiAssistantDesc: '難しい問題の助けを得る',
     customQuestions: 'カスタム問題',
     customQuestionsDesc: '独自のコンテンツを作成・管理',
+    needsReviewOnly: '要復習のみ',
+    examReady: '試験準備OK',
+    needsReview: '要復習',
+    allExamReady: 'すべての問題が試験準備OKです',
+    allExamReadyDescription:
+      'よくできました。続けて練習したい場合はすべての問題を表示してください。',
+    showAllQuestions: 'すべての問題を表示',
+    examReadyProgress: '試験準備の進捗',
+    reviewNow: '{{count}}問を今すぐ復習',
   },
   categoriesScreen: {
     title: 'カテゴリ',
@@ -76,6 +85,11 @@ export const ja = {
     continueStreak: '連勝を続ける',
     loading: '読み込み中...',
     unsupportedQuestionType: 'サポートされていない問題タイプ',
+    examReady: '試験準備OK',
+    streakProgress: '進捗: {{count}}/{{threshold}}',
+    showHint: 'ヒントを表示',
+    hint: 'ヒント',
+    close: '閉じる',
   },
   resultsScreen: {
     title: '結果',
@@ -97,6 +111,8 @@ export const ja = {
     correctAnswers: '正解: {{count}}',
     continue: '続ける',
     reviewMistakes: '間違いを復習',
+    examReadyCount: '試験準備OK: {{count}}',
+    needsReviewCount: '要復習: {{count}}',
   },
   achievementsScreen: {
     title: '実績',

@@ -40,9 +40,9 @@ const FillInTheBlankDisplay: React.FC<Props> = ({
         value={inputValue}
         onChange={(e) => setInputValue(e.target.value)}
         disabled={showResult}
+        placeholder="Type your answer..."
         className={`w-full px-4 py-3 rounded-2xl border-2 border-b-4 transition-all duration-200
                   ${showResult ? (isCorrect ? 'border-success' : 'border-error') : 'border-base-300 focus:border-primary'}`}
-        placeholder="Type your answer..."
       />
       <button
         type="submit"

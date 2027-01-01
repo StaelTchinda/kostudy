@@ -21,6 +21,7 @@ type QuestionFormData = {
   question: string;
   imageUrl?: string;
   explanation: string;
+  hint?: string;
   difficulty: 'easy' | 'medium' | 'hard';
   options: { value: string }[];
   correctAnswer: string;
@@ -85,6 +86,7 @@ export default function QuestionFormScreen() {
         setValue('question', questionToEdit.question);
         setValue('imageUrl', questionToEdit.imageUrl);
         setValue('explanation', questionToEdit.explanation);
+        setValue('hint', questionToEdit.hint);
         setValue('difficulty', questionToEdit.difficulty);
 
         if (questionToEdit.type === 'multiple-choice') {
@@ -125,6 +127,7 @@ export default function QuestionFormScreen() {
           question: data.question,
           imageUrl: data.imageUrl,
           explanation: data.explanation,
+          hint: data.hint?.trim() || undefined,
           difficulty: data.difficulty,
           options: data.options.map((o) => o.value),
           correctAnswer:
@@ -140,6 +143,7 @@ export default function QuestionFormScreen() {
           question: data.question,
           imageUrl: data.imageUrl,
           explanation: data.explanation,
+          hint: data.hint?.trim() || undefined,
           difficulty: data.difficulty,
           correctAnswer: data.correctBooleanAnswer === 'true',
         } as Omit<TrueFalseQuestion, 'id' | 'source'>;
@@ -151,6 +155,7 @@ export default function QuestionFormScreen() {
           question: data.question,
           imageUrl: data.imageUrl,
           explanation: data.explanation,
+          hint: data.hint?.trim() || undefined,
           difficulty: data.difficulty,
           correctAnswer: data.correctAnswer,
         } as Omit<FillInTheBlankQuestion, 'id' | 'source'>;
@@ -383,6 +388,20 @@ export default function QuestionFormScreen() {
               {errors.explanation.message}
             </p>
           )}
+        </div>
+
+        {/* Hint */}
+        <div>
+          <label className="label">Hint (Optional)</label>
+          <textarea
+            {...register('hint')}
+            className="textarea textarea-bordered w-full"
+            placeholder="Optional hint shown before answering (without giving away the full solution)"
+          />
+          <p className="text-xs text-base-content/70 mt-1">
+            Supports Markdown formatting. If empty, Kostudy shows a small
+            automatic cue.
+          </p>
         </div>
 
         {/* Difficulty */}

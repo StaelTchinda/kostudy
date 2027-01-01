@@ -55,6 +55,15 @@ export const tr = {
     aiAssistantDesc: 'Zor sorularda yardım alın',
     customQuestions: 'Özel Sorular',
     customQuestionsDesc: 'Kendi içeriğinizi oluşturun ve yönetin',
+    needsReviewOnly: 'Yalnızca tekrar gerekenler',
+    examReady: 'sınava hazır',
+    needsReview: 'tekrar gerekli',
+    allExamReady: 'Tüm sorular sınava hazır',
+    allExamReadyDescription:
+      'Harika iş. Yine de pratik yapmak istersen tüm soruları göster.',
+    showAllQuestions: 'Tüm soruları göster',
+    examReadyProgress: 'Sınav hazırlığı',
+    reviewNow: 'Şimdi {{count}} soruyu tekrar et',
   },
   categoriesScreen: {
     title: 'Kategoriler',
@@ -76,6 +85,11 @@ export const tr = {
     continueStreak: 'Seriye Devam Et',
     loading: 'Yükleniyor...',
     unsupportedQuestionType: 'Desteklenmeyen soru türü',
+    examReady: 'Sınava hazır',
+    streakProgress: 'İlerleme: {{count}}/{{threshold}}',
+    showHint: 'İpucu göster',
+    hint: 'İpucu',
+    close: 'Kapat',
   },
   resultsScreen: {
     title: 'Sonuçlar',
@@ -97,6 +111,8 @@ export const tr = {
     correctAnswers: 'Doğru Cevaplar: {{count}}',
     continue: 'Devam',
     reviewMistakes: 'Hataları Gözden Geçir',
+    examReadyCount: 'Sınava hazır: {{count}}',
+    needsReviewCount: 'Tekrar gerekli: {{count}}',
   },
   achievementsScreen: {
     title: 'Başarılar',

@@ -70,7 +70,8 @@ export const buildConceptMastery = (
     const accuracy = attempts ? correct / attempts : 0;
     const stability = states.length
       ? states.reduce(
-          (sum, item) => sum + Math.min(item.consecutiveCorrect / 3, 1),
+          (sum, item) =>
+            sum + Math.min((item.consecutiveCorrect?.length ?? 0) / 3, 1),
           0,
         ) / states.length
       : 0;

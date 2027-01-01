@@ -60,6 +60,15 @@ export const es = {
     aiAppStudio: 'Estudio de Aplicaciones de IA',
     aiAppStudioDesc:
       'Crea juegos, lecciones y simulaciones interactivas con IA',
+    needsReviewOnly: 'Solo por repasar',
+    examReady: 'listas para examen',
+    needsReview: 'por repasar',
+    allExamReady: 'Todas las preguntas están listas para el examen',
+    allExamReadyDescription:
+      'Buen trabajo. Muestra todas las preguntas si quieres seguir practicando.',
+    showAllQuestions: 'Mostrar todas las preguntas',
+    examReadyProgress: 'Progreso para examen',
+    reviewNow: 'Repasar {{count}} ahora',
   },
   categoriesScreen: {
     title: 'Categorías',
@@ -78,6 +87,11 @@ export const es = {
     question: 'Pregunta',
     showExplanation: 'Mostrar Explicación',
     continueStreak: 'Continuar Racha',
+    examReady: 'Lista para examen',
+    streakProgress: 'Progreso: {{count}}/{{threshold}}',
+    showHint: 'Mostrar pista',
+    hint: 'Pista',
+    close: 'Cerrar',
   },
   resultsScreen: {
     title: 'Resultados',
@@ -99,6 +113,8 @@ export const es = {
     correctAnswers: 'Respuestas Correctas: {{count}}',
     continue: 'Continuar',
     reviewMistakes: 'Repasar Errores',
+    examReadyCount: 'Listas para examen: {{count}}',
+    needsReviewCount: 'Por repasar: {{count}}',
   },
   achievementsScreen: {
     title: 'Logros',

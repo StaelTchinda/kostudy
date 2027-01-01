@@ -59,6 +59,15 @@ export const ar = {
     sagaLearnDesc: 'مغامرات تعليمية تفاعلية مدعومة بالذكاء الاصطناعي',
     aiAppStudio: 'استوديو تطبيقات الذكاء الاصطناعي',
     aiAppStudioDesc: 'أنشئ ألعابًا ودروسًا ومحاكاة تفاعلية مع الذكاء الاصطناعي',
+    needsReviewOnly: 'المراجعة المطلوبة فقط',
+    examReady: 'جاهز للامتحان',
+    needsReview: 'تحتاج مراجعة',
+    allExamReady: 'كل الأسئلة جاهزة للامتحان',
+    allExamReadyDescription:
+      'عمل رائع. اعرض كل الأسئلة إذا أردت متابعة التدريب.',
+    showAllQuestions: 'عرض كل الأسئلة',
+    examReadyProgress: 'تقدم الجاهزية للامتحان',
+    reviewNow: 'راجع {{count}} الآن',
   },
   categoriesScreen: {
     title: 'الفئات',
@@ -80,6 +89,11 @@ export const ar = {
     continueStreak: 'متابعة السلسلة',
     loading: 'جار التحميل...',
     unsupportedQuestionType: 'نوع السؤال غير مدعوم',
+    examReady: 'جاهز للامتحان',
+    streakProgress: 'التقدم: {{count}}/{{threshold}}',
+    showHint: 'إظهار التلميح',
+    hint: 'تلميح',
+    close: 'إغلاق',
   },
   resultsScreen: {
     title: 'النتائج',
@@ -101,6 +115,8 @@ export const ar = {
     correctAnswers: 'الإجابات الصحيحة: {{count}}',
     continue: 'متابعة',
     reviewMistakes: 'مراجعة الأخطاء',
+    examReadyCount: 'جاهز للامتحان: {{count}}',
+    needsReviewCount: 'تحتاج مراجعة: {{count}}',
   },
   achievementsScreen: {
     title: 'الإنجازات',

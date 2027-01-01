@@ -55,6 +55,15 @@ export const cs = {
     aiAssistantDesc: 'Získejte pomoc s těžkými otázkami',
     customQuestions: 'Vlastní Otázky',
     customQuestionsDesc: 'Vytvářejte a spravujte svůj vlastní obsah',
+    needsReviewOnly: 'Jen k procvičení',
+    examReady: 'připraveno na zkoušku',
+    needsReview: 'k procvičení',
+    allExamReady: 'Všechny otázky jsou připravené na zkoušku',
+    allExamReadyDescription:
+      'Skvělá práce. Zobrazte všechny otázky, pokud chcete pokračovat v procvičování.',
+    showAllQuestions: 'Zobrazit všechny otázky',
+    examReadyProgress: 'Připravenost na zkoušku',
+    reviewNow: 'Procvičit {{count}} teď',
   },
   categoriesScreen: {
     title: 'Kategorie',
@@ -76,6 +85,11 @@ export const cs = {
     continueStreak: 'Pokračovat v Sérii',
     loading: 'Načítání...',
     unsupportedQuestionType: 'Nepodporovaný typ otázky',
+    examReady: 'Připraveno na zkoušku',
+    streakProgress: 'Postup: {{count}}/{{threshold}}',
+    showHint: 'Zobrazit nápovědu',
+    hint: 'Nápověda',
+    close: 'Zavřít',
   },
   resultsScreen: {
     title: 'Výsledky',
@@ -97,6 +111,8 @@ export const cs = {
     correctAnswers: 'Správné Odpovědi: {{count}}',
     continue: 'Pokračovat',
     reviewMistakes: 'Zopakovat Chyby',
+    examReadyCount: 'Připraveno na zkoušku: {{count}}',
+    needsReviewCount: 'K procvičení: {{count}}',
   },
   achievementsScreen: {
     title: 'Úspěchy',

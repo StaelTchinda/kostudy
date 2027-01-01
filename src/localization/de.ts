@@ -60,6 +60,15 @@ export const de = {
     aiAppStudio: 'KI-App-Studio',
     aiAppStudioDesc:
       'Erstellen Sie interaktive Spiele, Lektionen und Simulationen mit KI',
+    needsReviewOnly: 'Nur „Noch üben“',
+    examReady: 'prüfungsbereit',
+    needsReview: 'noch üben',
+    allExamReady: 'Alle Fragen sind prüfungsbereit',
+    allExamReadyDescription:
+      'Gute Arbeit. Wechsle zu allen Fragen, wenn du trotzdem weiter üben möchtest.',
+    showAllQuestions: 'Alle Fragen anzeigen',
+    examReadyProgress: 'Prüfungsbereitschaft',
+    reviewNow: 'Jetzt {{count}} wiederholen',
   },
   categoriesScreen: {
     title: 'Kategorien',
@@ -78,6 +87,11 @@ export const de = {
     question: 'Frage',
     showExplanation: 'Erklärung anzeigen',
     continueStreak: 'Serie fortsetzen',
+    examReady: 'Prüfungsbereit',
+    streakProgress: 'Bereitschaft: {{count}}/{{threshold}}',
+    showHint: 'Hinweis anzeigen',
+    hint: 'Hinweis',
+    close: 'Schließen',
   },
   resultsScreen: {
     title: 'Ergebnisse',
@@ -99,6 +113,8 @@ export const de = {
     correctAnswers: 'Richtige Antworten: {{count}}',
     continue: 'Weiter',
     reviewMistakes: 'Fehler überprüfen',
+    examReadyCount: 'Prüfungsbereit: {{count}}',
+    needsReviewCount: 'Noch üben: {{count}}',
   },
   achievementsScreen: {
     title: 'Erfolge',

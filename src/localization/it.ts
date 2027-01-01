@@ -59,6 +59,15 @@ export const it = {
     sagaLearnDesc: "Avventure di apprendimento interattivo potenziate dall'IA",
     aiAppStudio: 'Studio di Applicazioni IA',
     aiAppStudioDesc: "Crea giochi, lezioni e simulazioni interattive con l'IA",
+    needsReviewOnly: 'Solo da ripassare',
+    examReady: 'pronte per l’esame',
+    needsReview: 'da ripassare',
+    allExamReady: 'Tutte le domande sono pronte per l’esame',
+    allExamReadyDescription:
+      'Ottimo lavoro. Mostra tutte le domande se vuoi continuare a esercitarti.',
+    showAllQuestions: 'Mostra tutte le domande',
+    examReadyProgress: 'Progresso esame',
+    reviewNow: 'Ripassa {{count}} ora',
   },
   categoriesScreen: {
     title: 'Categorie',
@@ -80,6 +89,11 @@ export const it = {
     continueStreak: 'Continua la Serie',
     loading: 'Caricamento...',
     unsupportedQuestionType: 'Tipo di domanda non supportato',
+    examReady: 'Pronta per l’esame',
+    streakProgress: 'Progresso: {{count}}/{{threshold}}',
+    showHint: 'Mostra suggerimento',
+    hint: 'Suggerimento',
+    close: 'Chiudi',
   },
   resultsScreen: {
     title: 'Risultati',
@@ -101,6 +115,8 @@ export const it = {
     correctAnswers: 'Risposte Corrette: {{count}}',
     continue: 'Continua',
     reviewMistakes: 'Rivedi gli Errori',
+    examReadyCount: 'Pronte per l’esame: {{count}}',
+    needsReviewCount: 'Da ripassare: {{count}}',
   },
   achievementsScreen: {
     title: 'Obiettivi',

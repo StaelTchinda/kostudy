@@ -7,6 +7,7 @@ import {
   GlobeAmericasIcon,
   SparklesIcon,
   CheckCircleIcon,
+  ArrowPathIcon,
 } from '@heroicons/react/24/outline';
 import { useUser } from '../context/UserContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -20,7 +21,7 @@ import StatCard from '../components/StatCard';
 import PerformanceChart from '../components/PerformanceChart';
 import MasteryOverview from '../components/MasteryOverview';
 import { achievements as achievementCatalog } from '../data/achievements';
-import { LearningState } from '../utils/learningState';
+import { LearningState, isExamReady } from '../utils/learningState';
 import { LessonProgressState } from '../utils/lessonProgress';
 import {
   buildLessonProgressSummary,
@@ -276,6 +277,13 @@ export default function AchievementsScreen() {
   );
   const totalMistakes = getTotalUniqueMistakes(mistakes);
   const achievementStats = getAchievementStats();
+  const examReadyCount = personalQuestions.filter((question) =>
+    isExamReady(learningState[question.id]),
+  ).length;
+  const needsReviewCount = personalQuestions.length - examReadyCount;
+  const examReadyPercent = personalQuestions.length
+    ? Math.round((examReadyCount / personalQuestions.length) * 100)
+    : 0;
 
   // Build unlocked map for path visualization
   const unlockedMap = Object.fromEntries(
@@ -319,7 +327,7 @@ export default function AchievementsScreen() {
       )}
 
       {/* Personal learning stats */}
-      <div className="grid grid-cols-3 gap-4 px-4 mb-8">
+      <div className="grid grid-cols-3 gap-4 px-4 mb-4">
         <StatCard
           icon={<BookOpenIcon className="w-6 h-6" />}
           label="Questions practiced"
@@ -351,6 +359,60 @@ export default function AchievementsScreen() {
           color="info"
         />
       </div>
+
+      {personalQuestions.length > 0 && (
+        <section className="mx-4 mb-8 rounded-2xl border border-base-300 bg-base-100 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold">
+                {t('dashboard.examReadyProgress')}
+              </p>
+              <p className="text-xs text-base-content/60">
+                {examReadyCount} / {personalQuestions.length}{' '}
+                {t('dashboard.examReady')} · {needsReviewCount}{' '}
+                {t('dashboard.needsReview')}
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-lg font-bold text-success">
+                {examReadyPercent}%
+              </p>
+              <p className="text-xs text-base-content/60">
+                {totalQuestionAttempts
+                  ? `${Math.round((totalCorrectAttempts / totalQuestionAttempts) * 100)}% ${t('dashboard.accuracy')}`
+                  : `— ${t('dashboard.accuracy')}`}
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-base-200">
+            <div
+              className="h-full rounded-full bg-success"
+              style={{ width: `${examReadyPercent}%` }}
+            />
+          </div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-base-200">
+            <div
+              className="h-full rounded-full bg-primary/60"
+              style={{
+                width: `${totalQuestionAttempts ? Math.round((totalCorrectAttempts / totalQuestionAttempts) * 100) : 0}%`,
+              }}
+            />
+          </div>
+          <div className="mt-2 flex items-center justify-between text-[11px] text-base-content/50">
+            <span>{t('dashboard.examReady')}</span>
+            <span>{t('dashboard.accuracy')}</span>
+          </div>
+          {needsReviewCount > 0 && (
+            <Link
+              to="/quiz?mode=review"
+              className="btn btn-primary btn-sm mt-4 rounded-2xl"
+            >
+              <ArrowPathIcon className="h-4 w-4" />
+              {t('dashboard.reviewNow', { count: needsReviewCount })}
+            </Link>
+          )}
+        </section>
+      )}
 
       <MasteryOverview />
 

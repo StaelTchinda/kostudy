@@ -27,6 +27,8 @@ function getQuestionValidationErrors(q: any, index: number): string[] {
     errors.push(`${prefix} 'difficulty' must be 'easy', 'medium', or 'hard'.`);
   if (typeof q.explanation !== 'string')
     errors.push(`${prefix} 'explanation' is missing or not a string.`);
+  if (q.hint !== undefined && q.hint !== null && typeof q.hint !== 'string')
+    errors.push(`${prefix} 'hint' must be a string when provided.`);
   if (
     !q.type ||
     !['multiple-choice', 'true-false', 'fill-in-the-blank'].includes(q.type)

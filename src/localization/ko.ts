@@ -55,6 +55,15 @@ export const ko = {
     aiAssistantDesc: '어려운 문제에 대한 도움을 받으세요',
     customQuestions: '사용자 정의 문제',
     customQuestionsDesc: '자신만의 콘텐츠를 만들고 관리하세요',
+    needsReviewOnly: '복습 필요만 보기',
+    examReady: '시험 준비 완료',
+    needsReview: '복습 필요',
+    allExamReady: '모든 문제가 시험 준비 완료 상태입니다',
+    allExamReadyDescription:
+      '잘했어요. 계속 연습하려면 모든 문제를 표시하세요.',
+    showAllQuestions: '모든 문제 보기',
+    examReadyProgress: '시험 준비 진행도',
+    reviewNow: '{{count}}개 지금 복습',
   },
   categoriesScreen: {
     title: '카테고리',
@@ -76,6 +85,11 @@ export const ko = {
     continueStreak: '연승 계속하기',
     loading: '로딩 중...',
     unsupportedQuestionType: '지원되지 않는 문제 유형',
+    examReady: '시험 준비 완료',
+    streakProgress: '진행도: {{count}}/{{threshold}}',
+    showHint: '힌트 보기',
+    hint: '힌트',
+    close: '닫기',
   },
   resultsScreen: {
     title: '결과',
@@ -97,6 +111,8 @@ export const ko = {
     correctAnswers: '정답: {{count}}',
     continue: '계속',
     reviewMistakes: '오답 복습',
+    examReadyCount: '시험 준비 완료: {{count}}',
+    needsReviewCount: '복습 필요: {{count}}',
   },
   achievementsScreen: {
     title: '업적',

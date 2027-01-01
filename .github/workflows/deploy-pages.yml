@@ -139,8 +139,8 @@ jobs:
           path: dist
 
   deploy:
-    if: ${{ vars.ENABLE_PAGES_DEPLOY == 'true' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/preview/')) }}
     needs: assemble
+    if: ${{ !cancelled() && needs.assemble.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -149,6 +149,22 @@ jobs:
       pages: write
       id-token: write
     steps:
+      - name: Check deployment eligibility
+        id: deployment-gate
+        env:
+          ENABLE_PAGES_DEPLOY: ${{ vars.ENABLE_PAGES_DEPLOY }}
+        run: |
+          case "$GITHUB_REF" in
+            refs/heads/main|refs/heads/preview/*) ;;
+            *) echo "enabled=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
+
+          if [ "$ENABLE_PAGES_DEPLOY" = "true" ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Deploy to GitHub Pages
+        if: steps.deployment-gate.outputs.enabled == 'true'
         id: deployment
         uses: actions/deploy-pages@v4

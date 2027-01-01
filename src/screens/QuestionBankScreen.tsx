@@ -42,6 +42,7 @@ export default function QuestionBankScreen() {
   const searchInputId = useId();
   const selectAllId = useId();
   const selectAllRef = useRef<HTMLInputElement>(null);
+  const optionsMenuRef = useRef<HTMLDetailsElement>(null);
 
   const handleImport = (data: string, format: 'json' | 'csv') => {
     setImportError(null);
@@ -205,6 +206,12 @@ export default function QuestionBankScreen() {
     setSelectedQuestions([]);
   };
 
+  const closeOptionsMenu = () => {
+    if (optionsMenuRef.current) {
+      optionsMenuRef.current.open = false;
+    }
+  };
+
   return (
     <div className="pb-20">
       <Header title={t('questionBankScreen.title')} />
@@ -248,11 +255,11 @@ export default function QuestionBankScreen() {
               {t('questionBankScreen.addNew')}
             </button>
 
-            <div className="dropdown dropdown-end">
-              <button type="button" className="btn btn-outline">
+            <details ref={optionsMenuRef} className="dropdown dropdown-end">
+              <summary className="btn btn-outline list-none">
                 {t('questionBankScreen.options')}
                 <ChevronDownIcon className="w-5 h-5" />
-              </button>
+              </summary>
               <ul
                 tabIndex={0}
                 className="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-52 z-[1]"
@@ -261,7 +268,10 @@ export default function QuestionBankScreen() {
                   <button
                     type="button"
                     className="w-full"
-                    onClick={() => setImportModalOpen(true)}
+                    onClick={() => {
+                      closeOptionsMenu();
+                      setImportModalOpen(true);
+                    }}
                   >
                     <ArrowUpTrayIcon className="w-5 h-5" />
                     {t('questionBankScreen.import')}
@@ -271,14 +281,17 @@ export default function QuestionBankScreen() {
                   <button
                     type="button"
                     className="w-full"
-                    onClick={handleExport}
+                    onClick={() => {
+                      closeOptionsMenu();
+                      handleExport();
+                    }}
                   >
                     <ArrowDownTrayIcon className="w-5 h-5" />
                     {t('questionBankScreen.export')}
                   </button>
                 </li>
               </ul>
-            </div>
+            </details>
           </div>
           <div className="text-center text-sm text-base-content/70">
             {t('questionBankScreen.markdownSupport')}

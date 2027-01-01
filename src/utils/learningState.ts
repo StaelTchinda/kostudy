@@ -9,7 +9,7 @@ const DAY = 24 * 60 * MINUTE;
 const CORRECT_INTERVALS = [DAY, 3 * DAY, 7 * DAY, 14 * DAY, 30 * DAY];
 
 /** Number of consecutive correct answers (no mistake, no hint) needed to be exam-ready. */
-export const EXAM_READY_THRESHOLD = 3;
+export const EXAM_READY_THRESHOLD = 2;
 
 /**
  * Check if a question is exam-ready based on consecutiveCorrect streak.

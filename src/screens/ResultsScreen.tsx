@@ -292,42 +292,6 @@ export default function ResultsScreen() {
           {t('resultsScreen.score')}: {percentage}%
         </div>
       </div>
-      {wrongAnswers > 0 && (
-        <div className="mb-4 w-full max-w-sm rounded-2xl border border-warning/20 bg-warning/10 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-warning">
-            {t('resultsScreen.nextBestStep')}
-          </p>
-          <p className="mt-1 text-sm text-base-content/80">
-            {t('resultsScreen.reviewWhileFresh', { count: wrongAnswers })}
-          </p>
-        </div>
-      )}
-      <div className="w-full max-w-sm space-y-3">
-        {wrongAnswers > 0 ? (
-          <>
-            <button
-              onClick={() => navigate('/mistakes')}
-              className="btn btn-primary w-full rounded-2xl border-2 border-b-4 font-bold"
-            >
-              {t('resultsScreen.reviewMissedNow', { count: wrongAnswers })}
-            </button>
-            <button
-              onClick={handleNextLevel}
-              className="btn btn-ghost w-full rounded-2xl border-2 border-b-4 font-bold"
-            >
-              {t('resultsScreen.continue')}
-            </button>
-          </>
-        ) : (
-          <button
-            onClick={handleNextLevel}
-            className="btn btn-primary w-full rounded-2xl border-2 border-b-4 font-bold"
-          >
-            {t('resultsScreen.continue')}
-          </button>
-        )}
-      </div>
-
       {/* Show exam-ready statistics */}
       {questions.length > 1 && (
         <div className="mb-4 w-full max-w-sm grid grid-cols-2 gap-3">

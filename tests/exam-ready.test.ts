@@ -21,11 +21,11 @@ test('isExamReady returns false when consecutiveCorrect array is empty', () => {
 
 test('isExamReady returns false when consecutive streak is less than threshold', () => {
   const state = {
-    attempts: 5,
-    correctAttempts: 5,
+    attempts: 1,
+    correctAttempts: 1,
     incorrectAttempts: 0,
-    consecutiveCorrect: [1, 2],
-    reviewStage: 2,
+    consecutiveCorrect: [1],
+    reviewStage: 1,
     lapses: 0,
     lastAttemptAt: Date.now(),
     lastResult: 'correct',
@@ -35,13 +35,13 @@ test('isExamReady returns false when consecutive streak is less than threshold',
   assert.strictEqual(isExamReady(state), false);
 });
 
-test('isExamReady returns true when consecutive streak is exactly threshold (3)', () => {
+test('isExamReady returns true when consecutive streak is exactly threshold (2)', () => {
   const state = {
-    attempts: 5,
-    correctAttempts: 5,
+    attempts: 2,
+    correctAttempts: 2,
     incorrectAttempts: 0,
-    consecutiveCorrect: [1, 2, 3],
-    reviewStage: 3,
+    consecutiveCorrect: [1, 2],
+    reviewStage: 2,
     lapses: 0,
     lastAttemptAt: Date.now(),
     lastResult: 'correct',
@@ -78,25 +78,23 @@ import {
 } from '../src/utils/learningState.ts';
 import type { LearningState } from '../src/utils/learningState.ts';
 
-test('EXAM_READY_THRESHOLD is 3', () => {
-  assert.strictEqual(EXAM_READY_THRESHOLD, 3);
+test('EXAM_READY_THRESHOLD is 2', () => {
+  assert.strictEqual(EXAM_READY_THRESHOLD, 2);
 });
 
-test('three correct answers in a row produce consecutiveCorrect=[1,2,3] and exam-ready', () => {
+test('two correct answers in a row produce consecutiveCorrect=[1,2] and exam-ready', () => {
   let state: LearningState = {};
   state = recordQuestionAttempt(state, 'q1', true);
   assert.deepEqual(state.q1.consecutiveCorrect, [1]);
+  assert.strictEqual(isExamReady(state.q1), false);
   state = recordQuestionAttempt(state, 'q1', true);
   assert.deepEqual(state.q1.consecutiveCorrect, [1, 2]);
-  state = recordQuestionAttempt(state, 'q1', true);
-  assert.deepEqual(state.q1.consecutiveCorrect, [1, 2, 3]);
   assert.strictEqual(isExamReady(state.q1), true);
   assert.strictEqual(state.q1.incorrectAttempts, 0);
 });
 
-test('a 4th wrong answer after exam-ready resets consecutiveCorrect to []', () => {
+test('a wrong answer after exam-ready resets consecutiveCorrect to []', () => {
   let state: LearningState = {};
-  state = recordQuestionAttempt(state, 'q1', true);
   state = recordQuestionAttempt(state, 'q1', true);
   state = recordQuestionAttempt(state, 'q1', true);
   assert.strictEqual(isExamReady(state.q1), true);
@@ -140,19 +138,15 @@ test('after a hint, a plain correct answer starts streak at [1] again', () => {
   assert.deepEqual(state.q1.consecutiveCorrect, [1]);
   state = recordQuestionAttempt(state, 'q1', true);
   assert.deepEqual(state.q1.consecutiveCorrect, [1, 2]);
-  state = recordQuestionAttempt(state, 'q1', true);
-  assert.deepEqual(state.q1.consecutiveCorrect, [1, 2, 3]);
   assert.strictEqual(isExamReady(state.q1), true);
 });
 
 test('getExamReadyQuestionIds and getNotExamReadyQuestionIds partition questions', () => {
   let state: LearningState = {};
-  // ready: 3 in a row
+  // ready: 2 in a row
   state = recordQuestionAttempt(state, 'ready', true);
   state = recordQuestionAttempt(state, 'ready', true);
-  state = recordQuestionAttempt(state, 'ready', true);
-  // not ready: only 2
-  state = recordQuestionAttempt(state, 'review', true);
+  // not ready: only 1
   state = recordQuestionAttempt(state, 'review', true);
   assert.deepEqual(getExamReadyQuestionIds(state), ['ready']);
   assert.deepEqual(getNotExamReadyQuestionIds(state), ['review']);

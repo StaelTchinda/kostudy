@@ -13,7 +13,7 @@ export const EXAM_READY_THRESHOLD = 2;
 
 /**
  * Check if a question is exam-ready based on consecutiveCorrect streak.
- * Returns true when last element of array >= threshold (default 3).
+ * Returns true when last element of array >= threshold.
  */
 export const isExamReady = (
   state: Partial<QuestionLearningState> | null | undefined,
